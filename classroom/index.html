@@ -1,9 +1,24 @@
 <!DOCTYPE html>
 <!--
   版本紀錄 課堂工具台 
-  版本：20261229_v4
+  版本：20261229_v7
   
   ── 近 5 版更新概要 ──
+  20261229_v7（2026-12-29）
+    ・「色彩」改為「佈景主題」：11 組主題套用到整個工具台，包含頁首、背景、抽籤、計時、加分板、公告與視窗
+    ・原有 6 組配色保留在「素色」，自訂配色在「我的配色」；預設仍是莫蘭迪綠
+    ・分組自動跟隨佈景，可另外指定或改回跟隨
+    ・背景音樂依佈景預選氣氛，不自動播放，可關閉
+    ・修正變裝角色放大題目時文字看不清楚
+  20261229_v6（2026-12-29）
+    ・分組新增 11 組主題布景：密室解謎、RPG 冒險、未來職業、戶外挑戰、科技與未來、自我認同與成長、社會觀察與思辨、Y2K 復古、變裝角色、霓虹螢光、桌遊電玩
+    ・每組主題有 12 個組名、專屬圖示與布景；更換主題不影響成員和分數，並同步到加分板與複製結果
+    ・創作思辨三個主題各附 12 題討論題目，可放大、換題、修改或關閉
+    ・可自訂組名、題目與布景；分組結果可全螢幕顯示
+    ・確認視窗連續開啟時不再誤關
+  20261229_v5（2026-12-29）
+    ・專注安靜的 Study and Relax 換成 Snow Drift（HoliznaCC0，CC0，純演奏 Lo-fi），較適合 12 到 18 歲學生
+    ・來源與授權清單同步更新，加入 Free Music Archive 發行頁
   20261229_v4（2026-12-29）
     ・背景音樂由每種氣氛 3 首增加為 5 首，共 25 首，全部為 CC0
     ・新增：Painting Room、Infinite Peace、Shining Stars、Isolation Waltz、City Sunshine、And Just Like That、Busybody、Jungle Mission、From Page to Practice、Inventing Flight
@@ -14,19 +29,10 @@
     ・計時最後 2 秒音樂淡出，時間到先停音樂再響提示音，可關閉
     ・保留每首的作者、來源與授權；音樂隨工具台存放，不連到外部音樂網站
     ・網站版可下載全部音樂供斷網使用；檔案遺失時提示並改播下一首
-  20261229_v2（2026-12-29）
-    ・新增「色彩」：莫蘭迪綠、霧藍、陶土、藕紫、深色、高對比 6 組內建配色，點選立即套用
-    ・可套用到全部班級，也可只指定目前班級，切換班級時自動變色
-    ・可新增、修改、刪除自訂配色，最多 12 組，並納入備份與還原
-    ・文字和底色太接近時不能儲存，可按「自動調整」
-    ・第一版的名單、分數與備份檔可直接沿用
-  20261229_v1（2026-12-29）
-    ・抽籤：可一次抽多人，不重複，跳過今日缺席者，可替抽中者加分
-    ・分組：依組數或每組人數隨機分組，可複製結果
-    ・計時：常用時間、自訂分秒、暫停、加 1 分鐘、提示音，切換分頁仍持續
-    ・加分板：小組與個人計分，可復原、排序、歸零
-    ・公告：文字自動放大，可全螢幕
-    ・班級名單：多個班級、產生座號、備份還原、清除全部資料
+  
+  ── 更早版本（簡要）──
+  20261229_v2　新增版面色彩的選擇與管理
+  20261229_v1　初版：抽籤、分組、計時、加分板、公告
 -->
 <html lang="zh-Hant-TW">
 <head>
@@ -78,7 +84,7 @@ dialog label{display:block;font-weight:600;margin:10px 0 4px}dialog .tools{justi
 #ask{width:min(440px,92vw)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips [aria-pressed=true]{background:var(--clay2);border-color:var(--clay);text-decoration:line-through}.chips button{white-space:normal;height:auto;min-height:var(--h);max-width:100%;overflow-wrap:anywhere}
 footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:8px;max-width:90vw}
 .sw{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--k))),1fr));margin:4px 0}
 .sw button{height:auto;padding:8px;white-space:normal;overflow-wrap:anywhere;text-align:left;border-width:2px}.sw [aria-pressed=true]{border-color:var(--main);font-weight:700}.sw [aria-pressed=true]::after{content:"（使用中）"}
 .dots{display:flex;height:calc(26px*var(--k));border-radius:5px;overflow:hidden;border:1px solid var(--line);margin-bottom:5px;pointer-events:none}.dots i{flex:1}.dots i:first-child{flex:2}
@@ -88,15 +94,46 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 #gVol{flex:1;min-width:140px;accent-color:var(--main);height:var(--h)}#dBg .ck{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:400;min-height:var(--h)}#dBg .ck input{width:20px;height:20px;accent-color:var(--main)}
 #gSrc li{margin-bottom:8px;overflow-wrap:anywhere}#gSrc a{color:var(--main)}
 #hMsg{margin:10px 0 0;font-weight:600}
+/* 分組布景：每個主題一組顏色與外框，文字對比由測試檢查 */
+.scene{display:flex;flex-direction:column;gap:12px}.scene[class*=" sk-"]{background-color:var(--bg);color:var(--ink);border-radius:16px;padding:16px;border:1px solid var(--line)}
+.scene:fullscreen{overflow:auto;padding:3vh 3vw;background-color:var(--bg)}.scene:fullscreen .grid{grid-template-columns:repeat(auto-fill,minmax(max(300px,22vw),1fr));gap:18px}.scene:fullscreen .card h3{font-size:34px}.scene:fullscreen .card p{font-size:28px}
+.stt{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;font:700 calc(28px*var(--k))/1.3 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--st)}.stt span{background-color:var(--bg);padding:2px 14px;border-radius:10px}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gc{position:relative;overflow:hidden;border-left-color:var(--ac)!important}.gc>*{position:relative}.gc>.wm{position:absolute;right:-14px;bottom:-18px;font-size:calc(120px*var(--k));color:var(--ac);opacity:.13;pointer-events:none}
+.gh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gh h3{margin:0;text-align:left;min-width:0}.bdg{display:grid;place-items:center;width:calc(46px*var(--k));height:calc(46px*var(--k));border-radius:12px;background-color:var(--ac);color:var(--oac);font-size:calc(30px*var(--k));flex:none}
+.sc.gc .gh{display:flex;justify-content:center;margin:0}
+.tq{margin-top:10px;padding-top:8px;border-top:1px dashed var(--ac)}.gc .tq p{font-weight:700}.tq .tools{justify-content:flex-start;gap:6px;margin-top:8px}.tq button{height:calc(34px*var(--k));padding:0 10px}
+.hasq .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(300px*var(--k))),1fr))}
+.sk-escape,.pg-escape{background-image:radial-gradient(circle at 50% 0,#4a3a22 0,transparent 60%)}.sk-escape .card,.pg-escape .stage{border:2px dashed var(--ac);border-left-width:2px;border-radius:4px}.sk-escape .bdg{border-radius:50% 50% 8px 8px}
+.sk-rpg,.pg-rpg{background-image:repeating-linear-gradient(45deg,#0000 0 14px,#7a4d1e12 14px 16px)}.sk-rpg .card,.pg-rpg .stage{border:5px double var(--ac);border-radius:3px}.sk-rpg h3,.sk-rpg .stt{font-family:"Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}.sk-rpg .bdg{clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%);border-radius:0;padding-bottom:6px}
+.sk-career .card,.pg-career .stage{border:1px solid var(--line);border-top:12px solid var(--ac);border-radius:14px}.sk-career .card::before{content:"";position:absolute;left:50%;top:-8px;width:46px;height:6px;margin-left:-23px;border-radius:4px;background:var(--card)}.sk-career .bdg{border-radius:50%}
+.sk-outdoor,.pg-outdoor{background-image:linear-gradient(#0000 calc(100% - 60px),#5c7a4a33 0),radial-gradient(ellipse at 20% 100%,#5c7a4a44 0 30%,#0000 31%),radial-gradient(ellipse at 75% 100%,#5c7a4a33 0 38%,#0000 39%)}.sk-outdoor .card,.pg-outdoor .stage{border:3px solid var(--ac);border-radius:16px}
+.sk-tech,.pg-tech{background-image:linear-gradient(#5bc8e014 1px,#0000 1px),linear-gradient(90deg,#5bc8e014 1px,#0000 1px);background-size:28px 28px}.sk-tech .card,.pg-tech .stage{border:1px solid var(--ac);border-radius:0 18px 0 18px}.sk-tech .bdg{border-radius:0 12px 0 12px}
+.sk-self,.pg-self{background-image:radial-gradient(circle at 12% 15%,#f7cfd088 0,#0000 32%),radial-gradient(circle at 88% 80%,#c9dcf288 0,#0000 36%)}.sk-self .card,.pg-self .stage{border:0;border-radius:26px;box-shadow:0 3px 12px #6b4a6a26}.sk-self .bdg{border-radius:50%}
+.sk-society .card,.pg-society .stage{border:0;border-top:5px solid var(--ink);border-bottom:2px solid var(--ink);border-radius:0}.sk-society h3,.sk-society .stt{font-family:"Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}.sk-society .gh{border-bottom:1px solid var(--line);padding-bottom:6px}.sk-society .bdg{border-radius:0}
+.sk-y2k,.pg-y2k{background-image:linear-gradient(135deg,#f7d9ee,#d8e4fb 50%,#d5f3ee)}.sk-y2k .card,.pg-y2k .stage{border:3px outset #c9c5e6;border-radius:20px}.sk-y2k .bdg{border-radius:50%;box-shadow:inset 0 5px 5px #ffffff66}
+.sk-costume,.pg-costume{background-image:repeating-linear-gradient(90deg,#0003 0 10px,#0000 10px 34px)}.sk-costume .card,.pg-costume .stage{border:3px solid var(--ac);border-radius:12px}.sk-costume .bdg{border-radius:50%}
+.sk-neon .card,.pg-neon .stage{border:2px solid var(--ac);border-radius:14px;box-shadow:0 0 14px var(--ac),inset 0 0 12px #0008}.sk-neon h3{color:var(--ac)}.sk-neon .bdg{box-shadow:0 0 12px var(--ac)}
+.sk-board,.pg-board{background-image:repeating-conic-gradient(#2c5c4622 0 25%,#0000 0 50%);background-size:56px 56px}.sk-board .card,.pg-board .stage{border:4px solid var(--ac);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}.sk-board .bdg{border-radius:4px}
+.scene .card.lead::after{content:"領先";position:absolute;top:6px;right:8px;font-size:var(--f13);font-weight:700;background-color:var(--ac);color:var(--oac);border-radius:6px;padding:0 8px}
+/* 整頁佈景：底紋只在背景，文字都放在單色底上 */
+.sub:empty{display:none}.pgd main>section>.tools,.pgd main>section>.sub,.pgd footer.in{background-color:var(--card);border-radius:12px;padding:8px 14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.pgd footer.in{margin-bottom:12px}
+.pgd header{border-bottom:3px solid var(--ac)}h1{display:flex;align-items:center;gap:10px}h1 .ico{font-size:1.2em}
+.scene.same:not(:fullscreen){background:none;border:0;padding:0}
+.tile .dots{height:calc(58px*var(--k));border:0;border-radius:0;margin:0}
+.tile{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(190px*var(--k))),1fr));margin-top:12px}.tile button{height:auto;padding:0;overflow:hidden;border-width:3px;text-align:left;white-space:normal}.tile [aria-pressed=true]{border-color:var(--main)}.tile .pv{display:flex;flex-direction:row;justify-content:center;gap:10px;padding:14px 6px;background-color:var(--bg);color:var(--st);font-size:calc(30px*var(--k));border-radius:0;border:0;pointer-events:none}.tile b{display:block;padding:8px 10px;pointer-events:none}.tile [aria-pressed=true] b::after{content:"（使用中）"}
+.ta{width:100%;height:150px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#dBig{width:min(1200px,96vw)}#dBig .scene{min-height:56vh;justify-content:center;text-align:center;padding:24px}#bigT{color:var(--st);font-weight:700;font-size:clamp(30px,6vw,84px);line-height:1.35;margin:0;overflow-wrap:anywhere}#bigT span{background-color:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 10px}
+@media(max-width:600px){#tCat,#hCat{display:grid;grid-template-columns:1fr 1fr;gap:4px}#tCat button,#hCat button{border-radius:8px;margin:0}}
 @media(max-width:600px){.in{width:auto;margin:0 12px}h1{width:100%}header select{flex:1;min-width:calc(120px*var(--k))}}
 </style>
 </head>
 <body>
 <header><div class="in bar">
-<h1>課堂工具台</h1>
+<h1 id="ttl"><span>課堂工具台</span></h1>
 <button id="mini" hidden></button><button id="bgMini" hidden>暫停音樂</button>
 <select id="cls" class="ctl" aria-label="選擇班級"></select>
-<button id="bAbs">今日缺席</button><button id="bCls">班級名單</button><button id="bBg">背景音樂</button><button id="bTh">色彩</button>
+<button id="bAbs">今日缺席</button><button id="bCls">班級名單</button><button id="bBg">背景音樂</button><button id="bTh">佈景主題</button>
 <span class="seg" id="size" role="group" aria-label="字級"><button data-k=".93">小</button><button data-k="1">中</button><button data-k="1.13">大</button></span>
 <button id="full">全螢幕</button>
 </div></header>
@@ -104,15 +141,15 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 <main class="in">
 <section id="p-draw"><div class="stage" id="dOut" aria-live="polite"></div><p class="sub" id="dInfo"></p>
 <div class="tools"><label>一次抽 <input id="dN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="1"> 人</label><button class="pri big" id="dGo">抽籤</button><button id="dPlus">抽中者加 1 分</button><button id="dReset">重新開始</button></div></section>
-<section id="p-group"><div class="tools"><span class="seg" id="gMode" role="group" aria-label="分組方式"><button data-m="count">分成幾組</button><button data-m="size">每組幾人</button></span><input id="gN" class="ctl num" type="text" inputmode="numeric" maxlength="2" aria-label="數量"><button class="pri" id="gGo">隨機分組</button><button id="gCopy">複製結果</button></div><p class="sub" id="gInfo"></p><div class="grid" id="gOut"></div></section>
+<section id="p-group"><div class="tools"><span class="seg" id="gMode" role="group" aria-label="分組方式"><button data-m="count">分成幾組</button><button data-m="size">每組幾人</button></span><input id="gN" class="ctl num" type="text" inputmode="numeric" maxlength="2" aria-label="數量"><button class="pri" id="gGo">隨機分組</button><button id="gTh"></button><button id="gQ" hidden></button><button id="gRe" hidden>全部換題</button><button id="gCopy">複製結果</button><button id="gFull">全螢幕顯示</button></div><p class="sub" id="gInfo"></p><div class="scene" id="gSc"><h2 class="stt" id="gStt"></h2><div class="grid" id="gOut"></div></div></section>
 <section id="p-timer"><div class="stage" id="tBox"><div class="clock" id="tOut" role="timer"></div></div>
 <div class="tools"><button class="pri big" id="tGo">開始</button><button id="tAdd">加 1 分鐘</button><button id="tReset">重設</button></div>
 <div class="tools" id="tPre"><button data-m="1">1 分</button><button data-m="3">3 分</button><button data-m="5">5 分</button><button data-m="10">10 分</button><button data-m="20">20 分</button></div>
 <div class="tools"><input id="tM" class="ctl num" type="text" inputmode="numeric" maxlength="3" value="5" aria-label="分"> 分 <input id="tS" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="0" aria-label="秒"> 秒 <button id="tSet">設定時間</button><button id="tSnd"></button></div></section>
-<section id="p-score"><div class="tools"><span class="seg" id="sMode" role="group" aria-label="計分對象"><button data-m="group">小組</button><button data-m="one">個人</button></span><button id="sSort"></button><button id="sUndo">復原上一步</button><button id="sZero" class="dan">分數歸零</button></div><p class="sub" id="sInfo"></p><div class="grid" id="sOut"></div></section>
+<section id="p-score"><div class="tools"><span class="seg" id="sMode" role="group" aria-label="計分對象"><button data-m="group">小組</button><button data-m="one">個人</button></span><button id="sSort"></button><button id="sUndo">復原上一步</button><button id="sZero" class="dan">分數歸零</button></div><p class="sub" id="sInfo"></p><div class="scene" id="sSc"><div class="grid" id="sOut"></div></div></section>
 <section id="p-say"><div class="stage" id="sayOut"></div><textarea id="say" lang="zh-Hant" inputmode="text" maxlength="500" placeholder="輸入要投影的內容，例如：打開課本第 52 頁，完成第 1 到 3 題" aria-label="公告內容"></textarea><div class="tools"><button id="sayFull" class="pri">全螢幕顯示</button><button id="sayClr">清空</button></div></section>
 </main>
-<footer class="in">名單與分數只存在這台裝置的瀏覽器，不會上傳。公用電腦用完請到「班級名單」清除全部資料。<br>背景音樂：FreePD，CC0 1.0，作者與來源見「背景音樂」。版本 <span id="ver"></span></footer>
+<footer class="in">名單與分數只存在這台裝置的瀏覽器，不會上傳。公用電腦用完請到「班級名單」清除全部資料。<br>背景音樂：CC0 1.0，作者與來源見「背景音樂」。版本 <span id="ver"></span></footer>
 
 <dialog id="dCls"><h2>班級名單</h2>
 <label for="cName">班級名稱</label><input id="cName" class="ctl" type="text" lang="zh-Hant" inputmode="text" maxlength="30">
@@ -128,11 +165,19 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 <div class="tools"><button class="pri" id="gPlay">播放</button><button id="gNext">下一首</button><span class="seg" id="gLoop" role="group" aria-label="循環方式"><button data-m="mood">整組循環</button><button data-m="one">單曲循環</button></span></div>
 <div class="tools"><span id="gVolT"></span><input id="gVol" type="range" min="0" max="100" step="5" aria-label="音量"></div>
 <div class="tools"><label class="ck"><input id="gStop" type="checkbox">計時結束時淡出並停止音樂</label></div>
+<div class="tools"><label class="ck"><input id="gFol" type="checkbox">依佈景主題預選氣氛（不會自動播放）</label></div>
 <div class="tools"><button id="gOff">下載全部供斷網使用</button><button id="gInfoB">音樂來源與授權</button><button class="pri" id="gClose">完成</button></div></div>
-<div id="gSrc" hidden><p>以下音樂採用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 公眾領域貢獻宣告</a>，原始來源是 FreePD.com（官網已關閉）。本工具調整過音量並轉成較小的檔案。</p><ul id="gList"></ul><div class="tools"><button class="pri" id="gBack">返回</button></div></div></dialog>
-<dialog id="dTh"><h2 id="hT">版面色彩</h2>
+<div id="gSrc" hidden><p>以下音樂採用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 公眾領域貢獻宣告</a>，原始來源是 FreePD.com（官網已關閉）和 Free Music Archive。本工具調整過音量並轉成較小的檔案。</p><ul id="gList"></ul><div class="tools"><button class="pri" id="gBack">返回</button></div></div></dialog>
+<dialog id="dGt"><h2>分組主題</h2><div class="seg" id="tCat" role="group" aria-label="主題分類"><button data-m="base">基本</button><button data-m="camp">營隊活動</button><button data-m="write">創作思辨</button><button data-m="party">派對聚會</button></div>
+<p class="sub" id="tInfo" style="margin-top:10px"></p><div class="tile" id="gtOut"></div><div class="tools"><button id="tEdit">編輯自訂組名</button><button class="pri" id="tClose">完成</button></div></dialog>
+<dialog id="dCus"><h2>自訂主題</h2><label for="uN">組名（一行一個，最多 50 個）</label><textarea id="uN" class="ta" lang="zh-Hant" inputmode="text"></textarea>
+<label for="uQ">討論題目（可不填，一行一題）</label><textarea id="uQ" class="ta" lang="zh-Hant" inputmode="text"></textarea>
+<label for="uS">布景</label><select id="uS" class="ctl"></select><div class="tools"><button class="pri" id="uSave">儲存並套用</button><button id="uClose">取消</button></div></dialog>
+<dialog id="dEq"><h2 id="eT"></h2><label for="eQ">討論題目</label><textarea id="eQ" class="ta" lang="zh-Hant" inputmode="text" maxlength="100"></textarea><div class="tools"><button class="pri" id="eSave">儲存</button><button id="eClose">取消</button></div></dialog>
+<dialog id="dBig"><div class="scene" id="bigS"><h2 class="stt" id="bigG"></h2><p id="bigT"></p></div><div class="tools"><button id="bigP">上一組</button><button id="bigN">下一組</button><button class="pri" id="bigC">關閉</button></div></dialog>
+<dialog id="dTh"><h2 id="hT">佈景主題</h2>
 <div id="hPick"><div class="tools" style="margin-top:0"><span class="seg" id="hScope" role="group" aria-label="套用範圍"><button data-m="all">全部班級</button><button data-m="one">只限目前班級</button></span></div>
-<p class="sub" id="hInfo" style="margin:8px 0"></p><div class="sw" id="hOut"></div>
+<p class="sub" id="hInfo" style="margin:8px 0"></p><div class="seg" id="hCat" role="group" aria-label="佈景分類"><button data-m="base">素色</button><button data-m="camp">營隊活動</button><button data-m="write">創作思辨</button><button data-m="party">派對聚會</button><button data-m="own">我的配色</button></div><div class="tile" id="hOut"></div><p class="sub" id="hNote" style="margin-top:8px"></p>
 <div class="tools"><button id="hNew">以此新增配色</button><button id="hEdit">修改</button><button id="hDel" class="dan">刪除</button><button id="hFollow">改回與全部班級相同</button><button class="pri" id="hClose">完成</button></div></div>
 <div id="hForm" hidden><label for="hName">配色名稱</label><input id="hName" class="ctl" type="text" lang="zh-Hant" inputmode="text" maxlength="12">
 <div class="cols"><label>主色<input id="h_main" class="ctl" type="color"></label><label>強調色<input id="h_acc" class="ctl" type="color"></label><label>頁面底色<input id="h_bg" class="ctl" type="color"></label><label>文字色<input id="h_ink" class="ctl" type="color"></label></div>
@@ -143,7 +188,7 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
-const VERSION = '20261229_v4';
+const VERSION = '20261229_v7';
 const KEY='classroom-kit', $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const rnd=n=>{const m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -168,8 +213,8 @@ const isDark=bg=>lum(bg)<.18;
 const push=(c,to,ok)=>{for(let i=0;i<=20;i++){const v=mix(c,to,i/20);if(ok(v))return v}return to};
 const onOf=c=>con('#ffffff',c)>=con('#000000',c)?'#ffffff':'#000000';
 function derive(p){
-  const d=isDark(p.bg),far=d?'#ffffff':'#000000',card=d?mix(p.bg,'#ffffff',.06):mix(p.bg,'#ffffff',.75),clay2=mix(card,p.acc,.18);
-  const v={main:p.main,clay:p.acc,bg:p.bg,ink:p.ink,card,head:p.main,mint:mix(card,p.main,.13),clay2,line:mix(p.bg,p.ink,.2),
+  const X=p.x||{},card=X.card||(isDark(p.bg)?mix(p.bg,'#ffffff',.06):mix(p.bg,'#ffffff',.75)),d=isDark(X.card||p.bg),far=d?'#ffffff':'#000000',clay2=mix(card,p.acc,.18);
+  const v={main:p.main,ac:p.main,st:p.ink,clay:p.acc,bg:p.bg,ink:p.ink,card,head:p.main,mint:mix(card,p.main,.13),clay2,line:mix(p.bg,p.ink,.2),
     sub:push(mix(p.ink,p.bg,.25),p.ink,c=>con(c,p.bg)>=4.5&&con(c,card)>=4.5),red:push(d?'#f0a090':'#9a4636',far,c=>con(c,card)>=4.5&&con(c,clay2)>=4.5),...p.x};
   v.on=onOf(v.main);v.onh=v.onh||onOf(v.head);return v;
 }
@@ -179,30 +224,192 @@ function fixPal(p){
   for(const[k,n]of[['acc','強調色'],['ink','文字色'],['main','主色']])q[k]=push(q[k],far,c=>!faults({...q,[k]:c}).includes(n));
   return q;
 }
-const allPal=()=>PRE.concat(S.pal),palOf=id=>allPal().find(p=>p.id===id);
-const setVars=(e,p)=>{const v=derive(p);for(const k in v)e.style.setProperty('--'+k,v[k]);e.style.colorScheme=isDark(p.bg)?'dark':'light'};
-const newCls=(name,list)=>({id:uid(),name,th:'',st:list.map(n=>({id:uid(),n,s:0})),abs:{d:'',ids:[]},drawn:[],last:[],groups:[]});
-const fresh=()=>{const c=newCls('示範班級',seats(30));return{cls:[c],cur:c.id,th:'green',pal:[],tab:'draw',k:'1',gMode:'count',gN:6,sMode:'group',sort:false,snd:true,say:'',bg:{m:0,i:0,vol:40,loop:'mood',stop:true},t:{total:300,left:300,end:0}}};
-// 背景音樂：[曲名, 作者, 長度, 檔名]，檔案放在 music 資料夾
+const allPal=()=>PRE.concat(TP,S.pal),palOf=id=>allPal().find(p=>p.id===id);
+const setVars=(e,p)=>{const v=derive(p);for(const k in v)e.style.setProperty('--'+k,v[k]);e.style.colorScheme=isDark(derive(p).card)?'dark':'light'};
+// 分組主題。圖示取自 Tabler Icons（MIT License，Copyright (c) 2020-2026 Paweł Kuna，https://tabler.io/icons）
+const IC={"key":"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0M15 9h.01","password":"M12 10v4M10 13l4 -2M10 11l4 2M5 10v4M3 13l4 -2M3 11l4 2M19 10v4M17 13l4 -2M17 11l4 2","compass":"M8 16l2 -6l6 -2l-2 6l-6 2M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 3l0 2M12 19l0 2M3 12l2 0M19 12l2 0","door":"M14 12v.01M3 21h18M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16","hourglass":"M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1","fingerprint":"M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6M12 11v2a14 14 0 0 0 2.5 8M8 15a18 18 0 0 0 1.8 6M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95","search":"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M21 21l-6 -6","lamp":"M9 20h6M12 20v-8M5 12h14l-4 -8h-6l-4 8","settings":"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0","puzzle":"M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1","mail":"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10M3 7l9 6l9 -6","clock":"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M12 7v5l3 3","sword":"M20 4v5l-9 7l-4 4l-3 -3l4 -4l7 -9l5 0M6.5 11.5l6 6","wand":"M6 21l15 -15l-3 -3l-15 15l3 3M15 6l3 3M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2","bow":"M17 3h4v4M21 3l-15 15M3 18h3v3M16.5 20c1.576 -1.576 2.5 -4.095 2.5 -6.5c0 -4.81 -3.69 -8.5 -8.5 -8.5c-2.415 0 -4.922 .913 -6.5 2.5l12.5 12.5","spy":"M3 11h18M5 11v-4a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v4M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M10 17h4","medical-cross":"M13 3a1 1 0 0 1 1 1v4.535l3.928 -2.267a1 1 0 0 1 1.366 .366l1 1.732a1 1 0 0 1 -.366 1.366l-3.927 2.268l3.927 2.269a1 1 0 0 1 .366 1.366l-1 1.732a1 1 0 0 1 -1.366 .366l-3.928 -2.269v4.536a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-4.536l-3.928 2.268a1 1 0 0 1 -1.366 -.366l-1 -1.732a1 1 0 0 1 .366 -1.366l3.927 -2.268l-3.927 -2.268a1 1 0 0 1 -.366 -1.366l1 -1.732a1 1 0 0 1 1.366 -.366l3.928 2.267v-4.535a1 1 0 0 1 1 -1h2","flask":"M9 3l6 0M10 9l4 0M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6","shield":"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3","sparkles":"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6","music":"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M9 17v-13h10v13M9 8h10","axe":"M13 9l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385M6.66 15.66l-3.32 -3.32a1.25 1.25 0 0 1 .42 -2.044l3.24 -1.296l6 -6l3 3l-6 6l-1.296 3.24a1.25 1.25 0 0 1 -2.044 .42","dragon":"M10.706 8.849l-5.706 -3.301l-2 6.452l3.5 -1.973l.5 2.973l3.555 -1.385M15 9c0 3.5 4 3 4 7c0 3 -3 5 -5.5 5s-6 -.5 -6.5 -5c2 2 6.592 3.043 7.5 1c1.094 -2.461 -4 -3.459 -4 -6.5c0 -2.062 .5 -2.5 1.8 -3.2M18 6a3 3 270 1 0 -3 3h5l1 -3h-3M15 3h-8l5 3","map":"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13","video":"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8","microphone":"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5M5 10a7 7 0 0 0 14 0M8 21l8 0M12 17l0 4","device-gamepad-2":"M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232M8 9v2M7 10h2M14 10h2","robot":"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4M12 2v2M9 12v9M15 12v9M5 16l4 -2M15 14l4 2M9 18h6M10 8v.01M14 8v.01","rocket":"M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","chart-dots":"M3 3v18h18M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M17 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10.16 10.62l2.34 2.88M15.088 13.328l2.837 -4.586","palette":"M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","drone":"M10 10h4v4h-4l0 -4M10 10l-3.5 -3.5M9.96 6a3.5 3.5 0 1 0 -3.96 3.96M14 10l3.5 -3.5M18 9.96a3.5 3.5 0 1 0 -3.96 -3.96M14 14l3.5 3.5M14.04 18a3.5 3.5 0 1 0 3.96 -3.96M10 14l-3.5 3.5M6 14.04a3.5 3.5 0 1 0 3.96 3.96","leaf":"M5 21c.5 -4.5 2.5 -8 7 -10M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0","shield-lock":"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12l0 2.5","movie":"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12M8 4l0 16M16 4l0 16M4 8l4 0M4 16l4 0M4 12l16 0M16 8l4 0M16 16l4 0","dna":"M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656M9.172 20.485a4 4 0 1 0 -5.657 -5.657M14.828 3.515a4 4 0 0 0 5.657 5.657","campfire":"M4 21l16 -4M20 21l-16 -4M12 15a4 4 0 0 0 4 -4c0 -3 -2 -3 -2 -8c-4 2 -6 5 -6 8a4 4 0 0 0 4 4","tent":"M11 14l4 6h6l-9 -16l-9 16h6l4 -6","lasso":"M4.028 13.252c-.657 -.972 -1.028 -2.078 -1.028 -3.252c0 -3.866 4.03 -7 9 -7s9 3.134 9 7s-4.03 7 -9 7c-1.913 0 -3.686 -.464 -5.144 -1.255M3 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 17c0 1.42 .316 2.805 1 4","building-lighthouse":"M12 3l2 3l2 15h-8l2 -15l2 -3M8 9l8 0M3 11l2 -2l-2 -2M21 11l-2 -2l2 -2","kayak":"M6.414 6.414a2 2 0 0 0 0 -2.828l-1.414 -1.414l-2.828 2.828l1.414 1.414a2 2 0 0 0 2.828 0M17.586 17.586a2 2 0 0 0 0 2.828l1.414 1.414l2.828 -2.828l-1.414 -1.414a2 2 0 0 0 -2.828 0M6.5 6.5l11 11M22 2.5c-9.983 2.601 -17.627 7.952 -20 19.5c9.983 -2.601 17.627 -7.952 20 -19.5M6.5 12.5l5 5M12.5 6.5l5 5","mountain":"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2","trees":"M16 5l3 3l-2 1l4 4l-3 1l4 4h-9M15 21l0 -3M8 13l-2 -2M8 12l2 -2M8 21v-13M5.824 16a3 3 0 0 1 -2.743 -3.69a3 3 0 0 1 .304 -4.833a3 3 0 0 1 4.615 -3.707a3 3 0 0 1 4.614 3.707a3 3 0 0 1 .305 4.833a3 3 0 0 1 -2.919 3.695h-4l-.176 -.005","backpack":"M5 18v-6a6 6 0 0 1 6 -6h2a6 6 0 0 1 6 6v6a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3M10 6v-1a2 2 0 1 1 4 0v1M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4M11 10h2","binoculars":"M4 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M16.346 9.17l-.729 -1.261c-.16 -.248 -1.056 -.203 -1.117 .091l-.177 1.38M19.761 14.813l-2.84 -5.133c-.189 -.31 -.592 -.68 -1.421 -.68c-.828 0 -1.5 .448 -1.5 1v6M7.654 9.17l.729 -1.261c.16 -.249 1.056 -.203 1.117 .091l.177 1.38M4.239 14.813l2.84 -5.133c.189 -.31 .592 -.68 1.421 -.68c.828 0 1.5 .448 1.5 1v6M10 12h4v2h-4l0 -2","bike":"M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M12 19v-4l-3 -3l5 -4l2 3h3M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","grill":"M19 8h-14a6 6 0 0 0 6 6h2a6 6 0 0 0 6 -5.775l0 -.225M17 20a2 2 0 1 1 0 -4a2 2 0 0 1 0 4M15 14l1 2M9 14l-3 6M15 18h-8M15 5v-1M12 5v-1M9 5v-1","binary-tree":"M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0M5.058 18.306l2.88 -4.606M10.061 10.303l2.877 -4.604M10.065 13.705l2.876 4.6M15.063 5.7l2.881 4.61","satellite":"M3.707 6.293l2.586 -2.586a1 1 0 0 1 1.414 0l5.586 5.586a1 1 0 0 1 0 1.414l-2.586 2.586a1 1 0 0 1 -1.414 0l-5.586 -5.586a1 1 0 0 1 0 -1.414M6 10l-3 3l3 3l3 -3M10 6l3 -3l3 3l-3 3M12 12l1.5 1.5M14.5 17a2.5 2.5 0 0 0 2.5 -2.5M15 21a6 6 0 0 0 6 -6","cpu":"M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12M9 9h6v6h-6l0 -6M3 10h2M3 14h2M10 3v2M14 3v2M21 10h-2M21 14h-2M14 21v-2M10 21v-2","cloud":"M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878","atom":"M12 12v.01M19.071 4.929c-1.562 -1.562 -6 .337 -9.9 4.243c-3.905 3.905 -5.804 8.337 -4.242 9.9c1.562 1.561 6 -.338 9.9 -4.244c3.905 -3.905 5.804 -8.337 4.242 -9.9M4.929 4.929c-1.562 1.562 .337 6 4.243 9.9c3.905 3.905 8.337 5.804 9.9 4.242c1.561 -1.562 -.338 -6 -4.244 -9.9c-3.905 -3.905 -8.337 -5.804 -9.9 -4.242","database":"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0M4 6v6a8 3 0 0 0 16 0v-6M4 12v6a8 3 0 0 0 16 0v-6","network":"M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6M6 9h12M3 20h7M14 20h7M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M12 15v3","badge-vr":"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10M14 12h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6m3 0l-2 -3M7 9l2 6l2 -6","battery-charging":"M16 7h1a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-2M8 7h-2a2 2 0 0 0 -2 2v6a2 2 0 0 0 2 2h1M12 8l-2 4h3l-2 4","user-circle":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855","flag":"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9M5 21v-7","feather":"M4 20l10 -10m0 -5v5h5m-9 -1v5h5m-9 -1v5h5m-5 -5l4 -4l4 -4M19 10c.638 -.636 1 -1.515 1 -2.486a3.515 3.515 0 0 0 -3.517 -3.514c-.97 0 -1.847 .367 -2.483 1m-3 13l4 -4l4 -4","seedling":"M12 10a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3M12 14a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3M12 20l0 -10","stairs-up":"M22 6h-5v5h-5v5h-5v5h-5M6 10v-7M3 6l3 -3l3 3","building-bridge":"M6 5l0 14M18 5l0 14M2 15l20 0M3 8a7.5 7.5 0 0 0 3 -2a6.5 6.5 0 0 0 12 0a7.5 7.5 0 0 0 3 2M12 10l0 5","star":"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245","notebook":"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18M13 8l2 0M13 12l2 0","window":"M12 3c-3.866 0 -7 3.272 -7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-10c0 -3.728 -3.134 -7 -7 -7M5 13l14 0M12 3l0 18","heartbeat":"M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572M3 13h2l2 3l2 -6l1 3h3","road":"M4 19l4 -14M16 5l4 14M12 8v-2M12 13v-2M12 18v-2","thumb-up":"M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3","thumb-down":"M7 13v-8a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v7a1 1 0 0 0 1 1h3a4 4 0 0 1 4 4v1a2 2 0 0 0 4 0v-5h3a2 2 0 0 0 2 -2l-1 -5a2 3 0 0 0 -2 -2h-7a3 3 0 0 0 -3 3","news":"M16 6h3a1 1 0 0 1 1 1v11a2 2 0 0 1 -4 0v-13a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v12a3 3 0 0 0 3 3h11M8 8l4 0M8 12l4 0M8 16l4 0","gavel":"M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385M6 9l4 4M13 10l-4 -4M3 21h7M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0","question-mark":"M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4M12 19l0 .01","eye":"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6","heart-handshake":"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25M12.5 15.5l2 2M15 13l2 2","speakerphone":"M18 8a3 3 0 0 1 0 6M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8","chart-bar":"M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14M4 20h14","home":"M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6","world":"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18","disc":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 12a5 5 0 0 1 5 -5M12 17a5 5 0 0 0 5 -5","device-audio-tape":"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10M3 17l4 -3h10l4 3M7 9.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0M16 9.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0","device-mobile-message":"M11 3h10v8h-3l-4 2v-2h-3l0 -8M15 16v4a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1h2M10 18v.01","camera":"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0","device-gamepad":"M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8M6 12h4m-2 -2v4M15 11l0 .01M18 13l0 .01","device-tv-old":"M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9M16 3l-4 4l-4 -4M15 7v13M18 15v.01M18 12v.01","headphones":"M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3M4 15v-3a8 8 0 0 1 16 0v3","radio":"M14 3l-9.371 3.749a1 1 0 0 0 -.629 .928v11.323a1 1 0 0 0 1 1h14a1 1 0 0 0 1 -1v-11a1 1 0 0 0 -1 -1h-14.5M4 12h16M7 12v-2M17 16v.01M13 16v.01","device-floppy":"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 4l0 4l-6 0l0 -4","phone-call":"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2M15 7a2 2 0 0 1 2 2M15 3a6 6 0 0 1 6 6","device-mobile":"M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14M11 4h2M12 17v.01","stars":"M17.8 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138M6.2 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138M12 9.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138","karate":"M3 9l4.5 1l3 2.5M13 21v-8l3 -5.5M8 4.5l4 2l4 1l4 3.5l-2 3.5M15.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","planet":"M18.816 13.58c2.292 2.138 3.546 4 3.092 4.9c-.745 1.46 -5.783 -.259 -11.255 -3.838c-5.47 -3.579 -9.304 -7.664 -8.56 -9.123c.464 -.91 2.926 -.444 5.803 .805M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0","anchor":"M12 9v12m-8 -8a8 8 0 0 0 16 0m1 0h-2m-14 0h-2M9 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","bat":"M17 16c.74 -2.286 2.778 -3.762 5 -3c-.173 -2.595 .13 -5.314 -2 -7.5c-1.708 2.648 -3.358 2.557 -5 2.5v-4l-3 2l-3 -2v4c-1.642 .057 -3.292 .148 -5 -2.5c-2.13 2.186 -1.827 4.905 -2 7.5c2.222 -.762 4.26 .714 5 3c2.593 0 3.889 .952 5 4c1.111 -3.048 2.407 -4 5 -4M9 8a3 3 0 0 0 6 0","ghost":"M5 11a7 7 0 0 1 14 0v7a1.78 1.78 0 0 1 -3.1 1.4a1.65 1.65 0 0 0 -2.6 0a1.65 1.65 0 0 1 -2.6 0a1.65 1.65 0 0 0 -2.6 0a1.78 1.78 0 0 1 -3.1 -1.4v-7M10 10l.01 0M14 10l.01 0M10 14a3.5 3.5 0 0 0 4 0","crown":"M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4l4 -6","alien":"M11 17a2.5 2.5 0 0 0 2 0M12 3c-4.664 0 -7.396 2.331 -7.862 5.595a11.816 11.816 0 0 0 2 8.592a10.777 10.777 0 0 0 3.199 3.064c1.666 1 3.664 1 5.33 0a10.777 10.777 0 0 0 3.199 -3.064a11.89 11.89 0 0 0 2 -8.592c-.466 -3.265 -3.198 -5.595 -7.862 -5.595l-.004 0M8 11l2 2M16 11l-2 2","mood-crazy-happy":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7 8.5l3 3M7 11.5l3 -3M14 8.5l3 3M14 11.5l3 -3M9.5 15a3.5 3.5 0 0 0 5 0","bolt":"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11","wave-sine":"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2","flame":"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235","snowflake":"M10 4l2 1l2 -1M12 2v6.5l3 1.72M17.928 6.268l.134 2.232l1.866 1.232M20.66 7l-5.629 3.25l.01 3.458M19.928 14.268l-1.866 1.232l-.134 2.232M20.66 17l-5.629 -3.25l-2.99 1.738M14 20l-2 -1l-2 1M12 22v-6.5l-3 -1.72M6.072 17.732l-.134 -2.232l-1.866 -1.232M3.34 17l5.629 -3.25l-.01 -3.458M4.072 9.732l1.866 -1.232l.134 -2.232M3.34 7l5.629 3.25l2.99 -1.738","sun":"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7","heart":"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572","clover":"M12 10l-3.397 -3.44a2.104 2.104 0 0 1 0 -2.95a2.04 2.04 0 0 1 2.912 0l.485 .39l.485 -.39a2.04 2.04 0 0 1 2.912 0a2.104 2.104 0 0 1 0 2.95l-3.397 3.44M12 14l-3.397 3.44a2.104 2.104 0 0 0 0 2.95a2.04 2.04 0 0 0 2.912 0l.485 -.39l.485 .39a2.04 2.04 0 0 0 2.912 0a2.104 2.104 0 0 0 0 -2.95l-3.397 -3.44M14 12l3.44 -3.397a2.104 2.104 0 0 1 2.95 0a2.04 2.04 0 0 1 0 2.912l-.39 .485l.39 .485a2.04 2.04 0 0 1 0 2.912a2.104 2.104 0 0 1 -2.95 0l-3.44 -3.397M10 12l-3.44 -3.397a2.104 2.104 0 0 0 -2.95 0a2.04 2.04 0 0 0 0 2.912l.39 .485l-.39 .485a2.04 2.04 0 0 0 0 2.912a2.104 2.104 0 0 0 2.95 0l3.44 -3.397","sunset-2":"M3 13h1M20 13h1M5.6 6.6l.7 .7M18.4 6.6l-.7 .7M8 13a4 4 0 1 1 8 0M3 17h18M7 20h5M16 20h1M12 5v-1","ripple":"M3 7c3 -2 6 -2 9 0s6 2 9 0M3 17c3 -2 6 -2 9 0s6 2 9 0M3 12c3 -2 6 -2 9 0s6 2 9 0","dice-5":"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14M8 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0M15 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0M15 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0M8 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0M11.5 12a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0","chess-knight":"M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8M9 3l1 3l-3.491 2.148a1 1 0 0 0 .524 1.852h2.967l-2.073 6h7.961l.112 -5c0 -3 -1.09 -5.983 -4 -7c-1.94 -.678 -2.94 -1.011 -3 -1","cards":"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304l0 .001M15 4h1a1 1 0 0 1 1 1v3.5M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374","coin":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1M12 7v10","treasure-chest":"M4 19h16a1 1 0 0 0 1 -1v-9a4 4 0 0 0 -4 -4h-10a4 4 0 0 0 -4 4v9a1 1 0 0 0 1 1M3 11h18M16 5v14M8 5v14M12 11v2","chess-queen":"M16 16l2 -11l-4 4l-2 -5l-2 5l-4 -4l2 11M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8M11 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","trophy":"M8 21l8 0M12 17l0 4M7 4l10 0M17 4v8a5 5 0 0 1 -10 0v-8M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","bomb":"M15.349 5.349l3.301 3.301a1.2 1.2 0 0 1 0 1.698l-.972 .972a7.5 7.5 0 1 1 -5 -5l.972 -.972a1.2 1.2 0 0 1 1.698 0l.001 .001M17 7l1.293 -1.293a2.414 2.414 0 0 0 .707 -1.707a1 1 0 0 1 1 -1h1M7 13a3 3 0 0 1 3 -3","mushroom":"M20 11.1c0 -4.474 -3.582 -8.1 -8 -8.1s-8 3.626 -8 8.1a.9 .9 0 0 0 .9 .9h14.2a.9 .9 0 0 0 .9 -.9M10 12v7a2 2 0 1 0 4 0v-7","moon":"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008","diamond":"M6 5h12l3 5l-8.5 9.5a.7 .7 0 0 1 -1 0l-8.5 -9.5l3 -5M10 12l-2 -2.2l.6 -1","hexagon":"M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033","users-group":"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M17 10h2a2 2 0 0 1 2 2v1M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M3 13v-1a2 2 0 0 1 2 -2h2"};
+// [代號, 分類, 名稱, [[組名, 圖示]], [討論題目]]
+const GT=[
+["escape","camp","密室解謎",[["鑰匙","key"],
+["密碼","password"],
+["羅盤","compass"],
+["暗門","door"],
+["沙漏","hourglass"],
+["線索","fingerprint"],
+["放大鏡","search"],
+["提燈","lamp"],
+["機關","settings"],
+["拼圖","puzzle"],
+["密信","mail"],
+["古鐘","clock"]],[]],
+["rpg","camp","RPG 冒險",[["劍士","sword"],
+["法師","wand"],
+["弓手","bow"],
+["盜賊","spy"],
+["治療師","medical-cross"],
+["鍊金術士","flask"],
+["騎士","shield"],
+["召喚師","sparkles"],
+["吟遊詩人","music"],
+["戰斧手","axe"],
+["馴龍師","dragon"],
+["探險家","map"]],[]],
+["career","camp","未來職業",[["影音創作者","video"],
+["播客主持人","microphone"],
+["電競選手","device-gamepad-2"],
+["AI 工程師","robot"],
+["火箭工程師","rocket"],
+["資料科學家","chart-dots"],
+["遊戲美術師","palette"],
+["無人機飛手","drone"],
+["永續顧問","leaf"],
+["資安專家","shield-lock"],
+["動畫導演","movie"],
+["基因研究員","dna"]],[]],
+["outdoor","camp","戶外挑戰",[["營火","campfire"],
+["地圖","map"],
+["帳篷","tent"],
+["繩索","lasso"],
+["燈塔","building-lighthouse"],
+["獨木舟","kayak"],
+["山頂","mountain"],
+["森林","trees"],
+["背包","backpack"],
+["望遠鏡","binoculars"],
+["單車","bike"],
+["野炊","grill"]],[]],
+["tech","write","科技與未來",[["演算法","binary-tree"],
+["機器人","robot"],
+["衛星","satellite"],
+["晶片","cpu"],
+["雲端","cloud"],
+["量子","atom"],
+["基因","dna"],
+["資料庫","database"],
+["網路","network"],
+["火箭","rocket"],
+["虛擬實境","badge-vr"],
+["新能源","battery-charging"]],
+["如果 AI 成為我的同班同學","沒有網路的一天","如果作業都能交給 AI，我還需要學什麼？","二十年後的教室長什麼樣子？","我想發明的一項科技","機器人可以當老師嗎？","如果手機只能留下三個 App","科技讓生活更自由，還是更忙碌？","寫給五十年後的一則訊息","如果可以備份記憶，你願意嗎？","哪一種工作最不可能被機器取代？","我最希望科技解決的一個問題"]],
+["self","write","自我認同與成長",[["鏡子","user-circle"],
+["起點","flag"],
+["羽毛","feather"],
+["指南針","compass"],
+["種子","seedling"],
+["階梯","stairs-up"],
+["橋","building-bridge"],
+["星星","star"],
+["日記","notebook"],
+["窗","window"],
+["心跳","heartbeat"],
+["旅程","road"]],
+["給 18 歲自己的一封信","撕掉標籤：真正的我","我最想打破的一條規則","一次失敗教會我的事","我最自在的時刻","別人不知道的我","一個改變我的決定","我想成為什麼樣的大人？","我想對去年的自己說的話","我正在練習的一件事","讓我感到驕傲的小事","如果不怕失敗，我想試試看……"]],
+["society","write","社會觀察與思辨",[["正方","thumb-up"],
+["反方","thumb-down"],
+["記者","news"],
+["評審","gavel"],
+["提問者","question-mark"],
+["觀察員","eye"],
+["調查員","search"],
+["協調者","heart-handshake"],
+["發言人","speakerphone"],
+["數據組","chart-bar"],
+["在地觀點","home"],
+["國際觀點","world"]],
+["社群媒體是拉近還是疏遠了人際關係？","青少年該不該有財務自主權？","校園該不該全面限制使用手機？","上學時間該不該延後？","制服該由學校決定，還是由學生選擇？","志工服務該不該列為必修？","網路匿名是保護，還是傷害？","外送的便利值得付出多少環境代價？","分組作業該不該給每個人相同的分數？","如何判斷一則消息是真的？","名人該不該為代言的產品負責？","考試是評量學習最好的方法嗎？"]],
+["y2k","party","Y2K 復古",[["光碟","disc"],
+["卡帶","device-audio-tape"],
+["簡訊","device-mobile-message"],
+["大頭貼","camera"],
+["掌上遊戲機","device-gamepad"],
+["映像管電視","device-tv-old"],
+["隨身聽","headphones"],
+["收音機","radio"],
+["磁碟片","device-floppy"],
+["撥接上網","phone-call"],
+["手機吊飾","device-mobile"],
+["亮片","stars"]],[]],
+["costume","party","變裝角色",[["偵探","spy"],
+["忍者","karate"],
+["太空旅人","planet"],
+["海盜","anchor"],
+["吸血鬼","bat"],
+["魔術師","wand"],
+["幽靈","ghost"],
+["國王","crown"],
+["機器人","robot"],
+["外星人","alien"],
+["小丑","mood-crazy-happy"],
+["閃電俠客","bolt"]],[]],
+["neon","party","霓虹螢光",[["電光藍","bolt"],
+["螢光粉","sparkles"],
+["萊姆綠","leaf"],
+["極光紫","wave-sine"],
+["火焰橘","flame"],
+["冰晶青","snowflake"],
+["檸檬黃","sun"],
+["珊瑚紅","heart"],
+["星塵銀","stars"],
+["薄荷綠","clover"],
+["夕陽金","sunset-2"],
+["海洋藍","ripple"]],[]],
+["board","party","桌遊電玩",[["骰子","dice-5"],
+["騎士棋","chess-knight"],
+["卡牌","cards"],
+["搖桿","device-gamepad-2"],
+["金幣","coin"],
+["寶箱","treasure-chest"],
+["皇后棋","chess-queen"],
+["獎盃","trophy"],
+["炸彈","bomb"],
+["魔法蘑菇","mushroom"],
+["生命值","heart"],
+["沙漏","hourglass"]],[]]];
+// 布景顏色：底、卡片、文字、說明、線條、標題、各組顏色
+const SK={"escape":["#1e1a14","#2e281e","#f3e8cf","#d0c3a3","#5b4e38","#f0c465",["#e0a83e","#c98a5a","#8fae7c","#c7a4d4","#7fb4c4","#d8837a"]],
+"rpg":["#e6d3a8","#fbf2d9","#3c2812","#63492a","#c4a873","#5a2f10",["#8c2f22","#2f5d50","#3d4a86","#7a4d12","#6a2f66","#4b5a1e"]],
+"career":["#e4eaf0","#ffffff","#22303c","#4b5a67","#c3ced8","#1f4f7a",["#1f6f9c","#b0482e","#2e7a55","#7a4a9c","#9a6400","#3a5bb0"]],
+"outdoor":["#dfe9cf","#fbfaf0","#2c3a22","#4c5c3e","#b5c79d","#35562a",["#3f7038","#9a4f22","#2c6b7e","#7a5c14","#8a3d3d","#4b5e94"]],
+"tech":["#0d1b2a","#14283b","#e3f1f8","#a9c4d4","#2f506a","#7fe0f5",["#4fc7e8","#7be0a5","#b7a3ff","#ffb86b","#ff8fa8","#e8dc6a"]],
+"self":["#fbf1ee","#ffffff","#46364a","#6b586e","#e3d0d8","#8a4a6e",["#a8567a","#4f7a96","#7a6aa8","#a86338","#4d7f62","#a04a52"]],
+"society":["#e9e6df","#fffefa","#1d1d1b","#52504a","#bdb8ac","#1d1d1b",["#1d1d1b","#8f1f1f","#1f4a7a","#4f5b20","#6a3a6e","#7a4a10"]],
+"y2k":["#e2e0fa","#ffffff","#352c5c","#5c5385","#c9c5e6","#a81f84",["#c22a94","#3b62cc","#0f7c74","#8646c2","#c04a18","#3f6b98"]],
+"costume":["#5a1220","#fff6e6","#3b1016","#6b3a3c","#d8b98a","#ffd98a",["#9c1f34","#3f3a78","#1f6b5a","#8a5510","#6a2a72","#2a4a6b"]],
+"neon":["#0a0812","#14101f","#f4f0ff","#c0b8d8","#3a3254","#7df9ff",["#4db8ff","#ff6ad5","#b6ff3c","#b58cff","#ff9a3c","#5ff4f4","#fff04a","#ff7a70","#dfe6f2","#6effb4","#ffc94a","#5a9dff"]],
+"board":["#cfe3d4","#fffdf2","#1f3a2c","#456152","#9cbfa8","#1f4a34",["#b3322a","#1f5fa0","#1f7a46","#9a5c00","#6b3fa0","#0f6f78"]]};
+const GEN=["star","heart","bolt","flame","leaf","moon","sun","cloud","diamond","crown","hexagon","rocket"],gtOf=id=>GT.find(t=>t[0]===id);
+const icon=n=>{const N='http://www.w3.org/2000/svg',e=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','ico');e.setAttribute('aria-hidden','true');p.setAttribute('d',IC[n]);e.append(p);return e};
+// 整頁佈景：主色、強調色、頁首底、頁首字；其餘顏色與分組布景相同
+const PG={escape:['#f0c465','#c98a5a','#120f0a','#f0c465'],rpg:['#8c2f22','#2f5d50','#5a2f10','#ffffff'],career:['#1f6f9c','#b0482e','#1f4f7a','#ffffff'],outdoor:['#3f7038','#9a4f22','#35562a','#ffffff'],tech:['#7fe0f5','#7be0a5','#08121d','#7fe0f5'],self:['#8a4a6e','#4f7a96','#8a4a6e','#ffffff'],society:['#8f1f1f','#1f4a7a','#1d1d1b','#ffffff'],y2k:['#a81f84','#3b62cc','#a81f84','#ffffff'],costume:['#9c1f34','#3f3a78','#3b0c15','#ffd98a'],neon:['#7df9ff','#ff6ad5','#000000','#7df9ff'],board:['#1f5fa0','#b3322a','#1f4a34','#ffffff']};
+const TP=GT.map(t=>{const k=SK[t[0]],g=PG[t[0]];return{id:t[0],name:t[2],cat:t[1],main:g[0],acc:g[1],bg:k[0],ink:k[2],x:{card:k[1],sub:k[3],line:k[4],st:k[5],ac:k[6][0],head:g[2],onh:g[3]}}});
+const pageSk=c=>{const t=gtOf(c.th||S.th);return t?t[0]:'num'};
+// 適合各佈景的音樂氣氛（BG 的順序），只預選、不播放
+const MOOD={escape:3,rpg:3,career:2,outdoor:2,tech:0,self:1,society:0,y2k:2,costume:4,neon:4,board:3};
+const cleanQs=(q,T)=>{const o={};for(const k of ['tech','self','society','cus'])if(q&&typeof q==='object'&&q[k])o[k]=T(q[k],100);return o};
+const cleanGt=(c,T,v7)=>{const g=c.gt||{},u=g.cus||{},L=(a,n,m)=>[...new Set((Array.isArray(a)?a:[]).map(x=>T(x,m).trim()).filter(Boolean))].slice(0,n),names=L(u.names,50,16);
+  return{id:gtOf(g.id)||g.id==='cus'&&names.length||g.id==='num'&&v7?g.id:'auto',q:g.q!==false,cus:{names,qs:L(u.qs,100,100),sk:gtOf(u.sk)?u.sk:'num'}}};
+const newCls=(name,list)=>({id:uid(),name,th:'',st:list.map(n=>({id:uid(),n,s:0})),gt:{id:'auto',q:true,cus:{names:[],qs:[],sk:'num'}},abs:{d:'',ids:[]},drawn:[],last:[],groups:[]});
+const fresh=()=>{const c=newCls('示範班級',seats(30));return{v:7,cls:[c],cur:c.id,th:'green',pal:[],tab:'draw',k:'1',gMode:'count',gN:6,sMode:'group',sort:false,snd:true,say:'',bg:{m:0,i:0,vol:40,loop:'mood',stop:true,fol:true},t:{total:300,left:300,end:0}}};
+// 背景音樂：[曲名, 作者, 長度, 檔名, 來源網址（省略時用 SRC）]，檔案放在 music 資料夾
 const BG=[
-  {"n":"專注安靜","u":"自習、寫作","t":[["Study and Relax","Kevin MacLeod","3:43","study-and-relax.mp3"],["Kalimba Relaxation Music","Kevin MacLeod","7:08","kalimba-relaxation-music.mp3"],["Meditating Beat","Kevin MacLeod","2:37","meditating-beat.mp3"],["Painting Room","Kevin MacLeod","1:46","painting-room.mp3"],["Infinite Peace","Kevin MacLeod","1:16","infinite-peace.mp3"]]},
+  {"n":"專注安靜","u":"自習、寫作","t":[["Snow Drift","HoliznaCC0","2:53","snow-drift.mp3","https://freemusicarchive.org/music/holiznacc0/winter-lofi/snow-drift/"],["Kalimba Relaxation Music","Kevin MacLeod","7:08","kalimba-relaxation-music.mp3"],["Meditating Beat","Kevin MacLeod","2:37","meditating-beat.mp3"],["Painting Room","Kevin MacLeod","1:46","painting-room.mp3"],["Infinite Peace","Kevin MacLeod","1:16","infinite-peace.mp3"]]},
   {"n":"溫柔沉澱","u":"進教室、閱讀","t":[["Lovely Piano Song","Rafael Krux","1:35","lovely-piano-song.mp3"],["Nostalgic Piano","Rafael Krux","3:16","nostalgic-piano.mp3"],["Pond","Rafael Krux","2:32","pond.mp3"],["Shining Stars","Rafael Krux","2:20","shining-stars.mp3"],["Isolation Waltz","Bryan Teoh","3:25","isolation-waltz.mp3"]]},
   {"n":"輕快活潑","u":"討論、實作","t":[["Happy Whistling Ukulele","Rafael Krux","2:03","happy-whistling-ukulele.mp3"],["Ukulele Song","Rafael Krux","2:18","ukulele-song.mp3"],["Funshine","Kevin MacLeod","2:45","funshine.mp3"],["City Sunshine","Kevin MacLeod","3:05","city-sunshine.mp3"],["And Just Like That","Bryan Teoh","1:54","and-just-like-that.mp3"]]},
   {"n":"動腦競賽","u":"搶答、挑戰","t":[["Managing Mischief","Bryan Teoh","2:44","managing-mischief.mp3"],["Funky Energy Loop","Kevin MacLeod","3:22","funky-energy-loop.mp3"],["Bit Bit Loop","Kevin MacLeod","1:16","bit-bit-loop.mp3"],["Busybody","Bryan Teoh","1:26","busybody.mp3"],["Jungle Mission","Rafael Krux","3:06","jungle-mission.mp3"]]},
   {"n":"鼓舞慶祝","u":"頒獎、下課","t":[["Inspiration","Rafael Krux","2:18","inspiration.mp3"],["Elevate Inspirate","Bryan Teoh","1:04","elevate-inspirate.mp3"],["Pump up your Graduation","Kevin MacLeod","4:50","pump-up-your-graduation.mp3"],["From Page to Practice","Bryan Teoh","2:16","from-page-to-practice.mp3"],["Inventing Flight","Bryan Teoh","2:21","inventing-flight.mp3"]]}];
 const SRC='https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/';
-const cleanBg=b=>{b=b||{};const I=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d,m=I(b.m,BG.length,0);return{m,i:I(b.i,BG[m].t.length,0),vol:I(b.vol,101,40),loop:b.loop==='one'?'one':'mood',stop:b.stop!==false}};
+const cleanBg=b=>{b=b||{};const I=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d,m=I(b.m,BG.length,0);return{m,i:I(b.i,BG[m].t.length,0),vol:I(b.vol,101,40),loop:b.loop==='one'?'one':'mood',stop:b.stop!==false,fol:b.fol!==false}};
 // 讀入的資料一律重新整理成已知格式，避免壞掉的備份讓網頁無法開啟
 function clean(o){
   const f=fresh();if(!o||!Array.isArray(o.cls)||!o.cls.length||o.cls.length>60)return null;
   const T=(v,n)=>String(v??'').slice(0,n),N=v=>Number.isFinite(v)?Math.max(-9999,Math.min(9999,Math.round(v))):0;
   const pal=(Array.isArray(o.pal)?o.pal:[]).filter(p=>p&&BASE.every(k=>HEX.test(p[k]))).slice(0,12).map((p,i)=>{const q={id:/^u[a-z0-9]{1,19}$/.test(p.id)?p.id:'u'+uid(),name:T(p.name,12)||'配色 '+(i+1)};BASE.forEach(k=>q[k]=p[k]);return faults(q).length?fixPal(q):q});
-  const has=id=>[...PRE,...pal].some(p=>p.id===id);
+  const has=id=>[...PRE,...TP,...pal].some(p=>p.id===id);
   const cls=o.cls.map(c=>{c=c||{};const st=(Array.isArray(c.st)?c.st:[]).slice(0,100).map(s=>({id:T(s?.id,20)||uid(),n:T(s?.n,30)||'（未命名）',s:N(s?.s)}));
     const ok=new Set(st.map(s=>s.id)),I=a=>(Array.isArray(a)?a:[]).filter(x=>ok.has(x));
-    return{id:T(c.id,20)||uid(),name:T(c.name,30)||'未命名班級',th:has(c.th)?c.th:'',st,abs:{d:T(c.abs?.d,12),ids:I(c.abs?.ids)},drawn:I(c.drawn),last:I(c.last),groups:(Array.isArray(c.groups)?c.groups:[]).slice(0,50).map((g,i)=>({n:'第 '+(i+1)+' 組',ids:I(g?.ids),s:N(g?.s)}))}});
+    return{id:T(c.id,20)||uid(),name:T(c.name,30)||'未命名班級',th:has(c.th)?c.th:'',st,gt:cleanGt(c,T,o.v>=7),abs:{d:T(c.abs?.d,12),ids:I(c.abs?.ids)},drawn:I(c.drawn),last:I(c.last),groups:(Array.isArray(c.groups)?c.groups:[]).slice(0,50).map((g,i)=>({n:'第 '+(i+1)+' 組',ids:I(g?.ids),s:N(g?.s),qs:cleanQs(g?.qs,T)}))}});
   const P=(v,a,d)=>a.includes(v)?v:d,t=o.t||{},M=v=>Number.isFinite(v)?Math.max(0,Math.min(60000,v)):300;
-  return{th:has(o.th)?o.th:'green',pal,cls,cur:cls.some(c=>c.id===o.cur)?o.cur:cls[0].id,tab:P(o.tab,['draw','group','timer','score','say'],'draw'),k:P(o.k,['.93','1','1.13'],'1'),gMode:P(o.gMode,['count','size'],'count'),gN:Number.isInteger(o.gN)&&o.gN>0&&o.gN<=50?o.gN:f.gN,sMode:P(o.sMode,['group','one'],'group'),sort:!!o.sort,snd:o.snd!==false,say:T(o.say,500),bg:cleanBg(o.bg),t:{total:M(t.total)||300,left:M(t.left),end:Number.isFinite(t.end)?t.end:0}};
+  return{v:7,th:has(o.th)?o.th:'green',pal,cls,cur:cls.some(c=>c.id===o.cur)?o.cur:cls[0].id,tab:P(o.tab,['draw','group','timer','score','say'],'draw'),k:P(o.k,['.93','1','1.13'],'1'),gMode:P(o.gMode,['count','size'],'count'),gN:Number.isInteger(o.gN)&&o.gN>0&&o.gN<=50?o.gN:f.gN,sMode:P(o.sMode,['group','one'],'group'),sort:!!o.sort,snd:o.snd!==false,say:T(o.say,500),bg:cleanBg(o.bg),t:{total:M(t.total)||300,left:M(t.left),end:Number.isFinite(t.end)?t.end:0}};
 }
 let S,warned=false,undo=[];
 const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
@@ -214,13 +421,13 @@ const here=c=>{const a=absent(c);return c.st.filter(s=>!a.includes(s.id))};
 const nm=(c,id)=>c.st.find(s=>s.id===id)?.n;
 function el(tag,o={},...kids){const e=document.createElement(tag);for(const k in o)k==='on'?e.addEventListener('click',o.on):k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...kids);return e}
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3000)}
-function ask(title,msg,opts){return new Promise(r=>{const d=$('ask');$('askT').textContent=title;$('askM').textContent=msg;let v=null;
-  $('askB').replaceChildren(...opts.map(([t,val,c])=>el('button',{textContent:t,className:c||'',on(){v=val;d.close()}})));d.onclose=()=>r(v);d.showModal()})}
+function ask(title,msg,opts){return new Promise(r=>{const d=$('ask');$('askT').textContent=title;$('askM').textContent=msg;
+  $('askB').replaceChildren(...opts.map(([t,val,c])=>el('button',{textContent:t,className:c||'',on(){d.close();r(val)}})));d.oncancel=()=>r(null);d.showModal()})}
 const sure=(t,m,b)=>ask(t,m,[['取消',false],[b,true,'dan']]);
 const press=(box,attr,v)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(v)));
 
 function render(){
-  const c=C();setVars(document.documentElement,palOf(c.th||S.th));document.documentElement.style.setProperty('--k',S.k);press($('size'),'k',S.k);
+  const c=C(),pg=pageSk(c);setVars(document.documentElement,palOf(c.th||S.th));document.body.className=pg==='num'?'':'pgd pg-'+pg;$('ttl').replaceChildren(...(pg==='num'?[]:[icon(gtOf(pg)[3][pg==='society'?2:0][1])]),el('span',{textContent:'課堂工具台'}));document.documentElement.style.setProperty('--k',S.k);press($('size'),'k',S.k);
   $('cls').replaceChildren(...S.cls.map(x=>el('option',{value:x.id,textContent:x.name})));$('cls').value=S.cur;
   const a=absent(c).length;$('bAbs').textContent='今日缺席'+(a?' '+a+' 人':'');
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
@@ -246,22 +453,72 @@ $('dGo').onclick=()=>{
 };
 $('dReset').onclick=()=>{const c=C();c.drawn=[];c.last=[];commit()};
 $('dPlus').onclick=()=>{const c=C();mark(c);c.st.forEach(s=>{if(c.last.includes(s.id))s.s++});commit();toast('已加 1 分，可到「加分板」的「個人」查看')};
+// 分組主題
+function gInfo(c){const g=c.gt,pg=pageSk(c);if(g.id==='cus')return{id:'cus',name:'自訂',names:g.cus.names.map((n,i)=>[n,GEN[i%GEN.length]]),qs:g.cus.qs,sk:g.cus.sk==='num'?pg:g.cus.sk};const t=gtOf(g.id==='auto'?pg:g.id);return t?{id:t[0],name:t[2],names:t[3],qs:t[4],sk:t[0]}:{id:'num',name:'數字',names:[],qs:[],sk:'num'}}
+const gName=(c,i)=>{const n=gInfo(c).names[i];return n?(i+1)+' '+n[0]:'第 '+(i+1)+' 組'};
+const SV=['bg','card','ink','sub','line','st'];
+function skin(e,id){e.className=e.className.replace(/ ?sk-\w+/g,'');const s=SK[id];SV.concat('clay2','main','on','clay').forEach(k=>e.style.removeProperty('--'+k));if(!s)return;e.classList.add('sk-'+id);
+  SV.forEach((k,i)=>e.style.setProperty('--'+k,s[i]));e.style.setProperty('--clay2',mix(s[1],s[6][0],.1));e.style.setProperty('--main',PG[id][0]);e.style.setProperty('--on',onOf(PG[id][0]));e.style.setProperty('--clay',PG[id][1])}
+function gCard(c,i,cls,...kids){const t=gInfo(c);if(t.id==='num')return el('div',{className:cls},...kids);const s=SK[t.sk],a=s?s[6][i%s[6].length]:['#5f7360','#8a5a48','#4f6b80','#75607f'][i%4],n=t.names[i],w=icon(n?n[1]:'users-group');w.classList.add('wm');
+  const e=el('div',{className:cls+' gc'},w,...kids);e.style.setProperty('--ac',a);e.style.setProperty('--oac',onOf(a));return e}
+function gHead(c,i){const t=gInfo(c),h=el('h3',{textContent:gName(c,i)});return t.id==='num'?h:el('div',{className:'gh'},el('span',{className:'bdg'},icon(t.names[i]?t.names[i][1]:'users-group')),h)}
+// 題目：先用還沒出現的，全部用過才重複
+function newQ(c,t,idx){for(const i of idx){const used=c.groups.map((g,j)=>j===i||idx.length>1&&idx.indexOf(j)>idx.indexOf(i)?null:g.qs[t.id]),old=c.groups[i].qs[t.id];let p=t.qs.filter(q=>!used.includes(q)&&q!==old);if(!p.length)p=t.qs.filter(q=>q!==old);if(!p.length)p=t.qs;c.groups[i].qs[t.id]=p[rnd(p.length)]}}
+function fillQ(c){const t=gInfo(c);if(t.qs.length)newQ(c,t,c.groups.map((g,i)=>g.qs[t.id]?-1:i).filter(i=>i>=0))}
+let cat='camp',eI=0,eB='',uB='',bI=0;
+function rGt(){
+  const c=C();press($('tCat'),'m',cat);$('tInfo').textContent=({base:'「跟隨佈景」會和整頁一起換；「自訂」可以輸入自己的組名和題目',camp:'適合營隊、社團和團體活動',write:'每組會另外分到一個討論題目，可以更換或修改',party:'適合聯歡、慶生和畢業季'})[cat]+'。更換主題不會改變成員和分數。';
+  $('tEdit').hidden=cat!=='base';$('tEdit').textContent=c.gt.cus.names.length?'編輯自訂主題':'建立自訂主題';
+  const pg=gtOf(pageSk(c)),L=cat==='base'?[['auto','','跟隨佈景',pg?pg[3]:[],[]],['num','','數字',[],[]],['cus','','自訂',c.gt.cus.names.map((n,i)=>[n,GEN[i%GEN.length]]),[]]]:GT.filter(t=>t[1]===cat);
+  $('gtOut').replaceChildren(...L.map(t=>{const p=el('div',{className:'pv scene'});if(t[0]==='num'||t[0]==='auto'&&!pg)p.append('1　2　3');else p.append(...(t[3].length?t[3]:GEN.map(x=>['',x])).slice(0,4).map(x=>icon(x[1])));skin(p,t[0]==='cus'?c.gt.cus.sk:t[0]==='auto'?pageSk(c):t[0]);
+    return el('button',{'aria-pressed':c.gt.id===t[0],'data-g':t[0],on(){if(t[0]==='cus'&&!c.gt.cus.names.length)return openCus();setGt(t[0]);rGt();$('gtOut').querySelector('[data-g="'+t[0]+'"]').focus()}},p,el('b',{textContent:t[2]}))}));
+}
+function setGt(id){const c=C();c.gt.id=id;fillQ(c);commit()}
+$('gTh').onclick=()=>{const t=gtOf(C().gt.id);cat=t?t[1]:'base';$('dGt').showModal();rGt()};$('tClose').onclick=()=>$('dGt').close();
+$('tCat').onclick=e=>{if(e.target.dataset.m){cat=e.target.dataset.m;rGt()}};
+$('gQ').onclick=()=>{C().gt.q=!C().gt.q;commit()};
+$('gRe').onclick=async()=>{const c=C(),t=gInfo(c);if(c.groups.some(g=>g.qs[t.id]&&!t.qs.includes(g.qs[t.id]))&&!await sure('全部換題？','您修改過的題目會被取代。','全部換題'))return;newQ(c,t,c.groups.map((g,i)=>i));commit()};
+$('gFull').onclick=()=>goFull($('gSc'));
+// 自訂主題
+const uV=()=>[$('uN').value,$('uQ').value,$('uS').value].join('\u0001'),uD=()=>$('dCus').open&&uV()!==uB;
+$('uS').replaceChildren(el('option',{value:'num',textContent:'跟隨佈景'}),...GT.map(t=>el('option',{value:t[0],textContent:t[2]})));
+function openCus(){const u=C().gt.cus;$('uN').value=u.names.join('\n');$('uQ').value=u.qs.join('\n');$('uS').value=u.sk;uB=uV();$('dCus').showModal()}
+function saveCus(){const L=e=>$(e).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),names=L('uN'),qs=L('uQ'),dup=a=>a.find((x,i)=>a.indexOf(x)!==i),bad=m=>(toast2(m),false);
+  if(!names.length)return bad('請至少填一個組名');if(names.length>50)return bad('組名最多 50 個');if(names.some(n=>n.length>16))return bad('每個組名最多 16 個字');if(dup(names))return bad('組名「'+dup(names)+'」重複了');
+  if(qs.length>100)return bad('題目最多 100 題');if(qs.some(q=>q.length>100))return bad('每題最多 100 個字');if(dup(qs))return bad('題目「'+dup(qs)+'」重複了');
+  const c=C();c.gt.cus={names,qs,sk:$('uS').value};c.groups.forEach(g=>{if(!qs.includes(g.qs.cus))delete g.qs.cus});uB=uV();setGt('cus');$('dCus').close();cat='base';if($('dGt').open)rGt();toast('已套用自訂主題');return true}
+const askSave=async(d,sv)=>{if(!d())return true;const r=await ask('還沒儲存','要先儲存剛才的修改嗎？',[['返回',null],['放棄變更','no','dan'],['儲存後繼續','yes','pri']]);return r==='no'?true:(r==='yes'&&sv(),false)};
+const closeCus=async()=>{if(await askSave(uD,saveCus))$('dCus').close()};
+$('tEdit').onclick=openCus;$('uSave').onclick=saveCus;$('uClose').onclick=closeCus;$('dCus').addEventListener('cancel',e=>{e.preventDefault();closeCus()});
+// 修改與放大題目
+const eD=()=>$('dEq').open&&$('eQ').value!==eB;
+function editQ(i){eI=i;const c=C();$('eT').textContent=gName(c,i);$('eQ').value=eB=c.groups[i].qs[gInfo(c).id]||'';$('dEq').showModal()}
+function saveQ(){const c=C(),v=$('eQ').value.replace(/\s+/g,' ').trim();if(!v){toast2('請填題目');return false}c.groups[eI].qs[gInfo(c).id]=v;eB=$('eQ').value;commit();$('dEq').close();return true}
+const closeQ=async()=>{if(await askSave(eD,saveQ))$('dEq').close()};
+$('eSave').onclick=saveQ;$('eClose').onclick=closeQ;$('dEq').addEventListener('cancel',e=>{e.preventDefault();closeQ()});
+function big(i){const c=C(),n=c.groups.length,t=gInfo(c);bI=(i+n)%n;skin($('bigS'),t.sk);$('bigG').replaceChildren(el('span',{textContent:gName(c,bI)}));$('bigT').replaceChildren(el('span',{textContent:c.groups[bI].qs[t.id]||'（還沒有題目）'}));if(!$('dBig').open)$('dBig').showModal()}
+$('bigP').onclick=()=>big(bI-1);$('bigN').onclick=()=>big(bI+1);$('bigC').onclick=()=>$('dBig').close();
 // 分組
 function rGroup(c){
   press($('gMode'),'m',S.gMode);if(document.activeElement!==$('gN'))$('gN').value=S.gN;
   $('gInfo').textContent=c.groups.length?'共 '+c.groups.length+' 組，可到「加分板」替小組計分':'今天出席 '+here(c).length+' 人，設定數量後按「隨機分組」';
   $('gCopy').disabled=!c.groups.length;
-  $('gOut').replaceChildren(...c.groups.map(g=>el('div',{className:'card'},el('h3',{textContent:g.n}),el('p',{},...(g.ids.length?g.ids.map((i,j)=>el('span',{className:'nw',textContent:nm(c,i)+(j<g.ids.length-1?'、':'')})):['（沒有成員）'])))));
+  const t=gInfo(c),qon=t.qs.length>0&&c.gt.q;if(qon&&c.groups.some(g=>!g.qs[t.id])){fillQ(c);save()}skin($('gSc'),t.sk);$('gSc').classList.toggle('same',t.sk!=='num'&&t.sk===pageSk(c));$('gSc').classList.toggle('hasq',qon);
+  $('gTh').textContent='主題：'+(c.gt.id==='auto'?'跟隨佈景':t.name);$('gQ').hidden=$('gRe').hidden=!t.qs.length;$('gRe').disabled=!qon||!c.groups.length;$('gQ').textContent='討論題目：'+(c.gt.q?'開':'關');$('gFull').hidden=!canFull;$('gFull').disabled=!c.groups.length;
+  $('gSc').hidden=!c.groups.length;$('gStt').hidden=t.id==='num';$('gStt').replaceChildren(el('span',{textContent:t.name}));
+  $('gOut').replaceChildren(...c.groups.map((g,i)=>{const k=[gHead(c,i),el('p',{},...(g.ids.length?g.ids.map((x,j)=>el('span',{className:'nw',textContent:nm(c,x)+(j<g.ids.length-1?'、':'')})):['（沒有成員）']))];
+    if(qon){const n=gName(c,i),b=(x,f)=>el('button',{textContent:x,'aria-label':n+x,on:f});k.push(el('div',{className:'tq'},el('p',{textContent:g.qs[t.id]||'（還沒有題目）'}),el('div',{className:'tools'},b('放大',()=>big(i)),b('換題',()=>{newQ(c,t,[i]);commit();$('gOut').children[i].querySelectorAll('.tq button')[1].focus()}),b('修改',()=>editQ(i)))))}
+    return gCard(c,i,'card',...k)}));
 }
 $('gMode').onclick=e=>{if(e.target.dataset.m){S.gMode=e.target.dataset.m;commit()}};
 $('gGo').onclick=async()=>{
   const c=C(),p=here(c),n=int($('gN'),1,50);if(!n)return toast('請輸入 1 到 50 的整數');if(!p.length)return toast('沒有出席的學生');
   const k=S.gMode==='count'?n:Math.ceil(p.length/n);if(k>p.length)return toast('組數不能多於出席人數 '+p.length+' 人');if(k>50)return toast('最多分成 50 組');
   if(c.groups.some(g=>g.s)&&!await sure('重新分組？','目前的小組分數會清除。','重新分組'))return;
-  const g=Array.from({length:k},(_,i)=>({n:'第 '+(i+1)+' 組',ids:[],s:0}));shuffle(p).forEach((s,i)=>g[i%k].ids.push(s.id));
-  c.groups=g;S.gN=n;undo=[];commit();
+  const g=Array.from({length:k},(_,i)=>({n:'第 '+(i+1)+' 組',ids:[],s:0,qs:{}}));shuffle(p).forEach((s,i)=>g[i%k].ids.push(s.id));
+  c.groups=g;S.gN=n;undo=[];fillQ(c);commit();
 };
-$('gCopy').onclick=async()=>{const c=C();try{await navigator.clipboard.writeText(c.groups.map(g=>g.n+'：'+g.ids.map(i=>nm(c,i)).join('、')).join('\n'));toast('已複製')}catch(e){toast('瀏覽器不允許複製，請自行選取文字')}};
+$('gCopy').onclick=async()=>{const c=C();try{await navigator.clipboard.writeText(c.groups.map((g,k)=>{const t=gInfo(c),q=t.qs.length&&c.gt.q&&g.qs[t.id];return gName(c,k)+'：'+g.ids.map(i=>nm(c,i)).join('、')+(q?'\n　題目：'+q:'')}).join('\n'));toast('已複製')}catch(e){toast('瀏覽器不允許複製，請自行選取文字')}};
 // 計時：以結束時刻計算，切換分頁或畫面變慢都不影響準確度
 let ac,rang=!S.t.end||S.t.end<=Date.now();
 const left=()=>S.t.end?Math.max(0,(S.t.end-Date.now())/1000):S.t.left;
@@ -289,9 +546,10 @@ function rScore(c){
   press($('sMode'),'m',S.sMode);$('sSort').textContent=S.sort?'依分數排列':'依原順序排列';$('sUndo').disabled=!undo.some(u=>u.c===c.id);
   const L=S.sMode==='group'?c.groups:c.st,top=Math.max(0,...L.map(x=>x.s));$('sZero').disabled=!L.some(x=>x.s);
   $('sInfo').textContent=L.length?'':S.sMode==='group'?'還沒有分組，請先到「分組」按「隨機分組」':'名單是空的，請先到「班級名單」輸入學生';
+  const G=S.sMode==='group';const sk=!L.length?'num':G?gInfo(c).sk:pageSk(c);skin($('sSc'),sk);$('sSc').classList.toggle('same',sk!=='num'&&sk===pageSk(c));
   const V=S.sort?L.slice().sort((a,b)=>b.s-a.s):L;
-  $('sOut').replaceChildren(...V.map(x=>{const add=(n,t)=>el('button',{textContent:t,'aria-label':x.n+(n>0?'加 ':'減 ')+Math.abs(n)+' 分',on(){mark(c);x.s=Math.max(-9999,Math.min(9999,x.s+n));commit()}});
-    return el('div',{className:'card sc'+(top>0&&x.s===top?' lead':'')},el('h3',{textContent:x.n}),el('b',{textContent:x.s}),el('div',{},add(-1,'−1'),add(1,'+1'),add(5,'+5')))}));
+  $('sOut').replaceChildren(...V.map(x=>{const add=(n,t)=>el('button',{textContent:t,'aria-label':(G?gName(c,L.indexOf(x)):x.n)+(n>0?'加 ':'減 ')+Math.abs(n)+' 分',on(){mark(c);x.s=Math.max(-9999,Math.min(9999,x.s+n));commit()}});
+    const cl='card sc'+(top>0&&x.s===top?' lead':''),k=L.indexOf(x);return(G?(...a)=>gCard(c,k,cl,gHead(c,k),...a):(...a)=>{const e=el('div',{className:cl},el('h3',{textContent:x.n}),...a),q=SK[sk];if(q){const z=q[6][k%q[6].length];e.style.setProperty('--ac',z);e.style.setProperty('--oac',onOf(z))}return e})(el('b',{textContent:x.s}),el('div',{},add(-1,'−1'),add(1,'+1'),add(5,'+5')))}));
 }
 $('sMode').onclick=e=>{if(e.target.dataset.m){S.sMode=e.target.dataset.m;commit()}};
 $('sSort').onclick=()=>{S.sort=!S.sort;commit()};
@@ -336,7 +594,7 @@ $('cFile').onchange=async()=>{const f=$('cFile').files[0];$('cFile').value='';if
   if(!d)return ask('無法還原','這個檔案不是課堂工具台的備份檔，目前的資料沒有變動。',[['知道了',true,'pri']]);
   if(await sure('用備份取代目前資料？','備份有 '+d.cls.length+' 個班級。目前的名單、分數和配色會被取代，無法復原。','還原')){S=d;undo=[];if(bgOn)bgPause();commit();openCls(S.cur);toast('已還原')}};
 $('cWipe').onclick=async()=>{if(await sure('清除全部資料？','所有班級、名單、分數、公告和自訂配色都會從這台裝置刪除，無法復原。','全部清除')){try{localStorage.removeItem(KEY)}catch(e){}if(bgOn)bgPause();S=fresh();undo=[];rang=true;$('say').value='';render();$('dCls').close();toast('已清除，恢復為示範班級')}};
-addEventListener('beforeunload',e=>{if(dirty()||hDirty()){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(dirty()||hDirty()||uD()||eD()){e.preventDefault();e.returnValue=''}});
 // 背景音樂
 const aud=new Audio(),web=/^https?:$/.test(location.protocol),FADE=2;aud.preload='none';
 let bgOn=false,fails=0,gain=1;
@@ -352,6 +610,7 @@ function bgPlay(){
   aud.play().catch(e=>{if(e.name==='NotAllowedError'){bgOn=false;rBg();toast('瀏覽器擋下播放，請再按一次「播放」')}});
 }
 function bgPause(){bgOn=false;aud.pause();rBg()}
+function bgPick(){const m=MOOD[pageSk(C())];if(S.bg.fol&&!bgOn&&m!==undefined&&S.bg.m!==m){S.bg.m=m;S.bg.i=0}}
 function bgNext(){S.bg.i=(S.bg.i+1)%BG[S.bg.m].t.length;save();bgPlay()}
 aud.onended=()=>{if(bgOn)bgNext()};aud.onplaying=()=>{fails=0};
 aud.onpause=()=>{if(bgOn&&!aud.ended&&!aud.error){bgOn=false;rBg()}};
@@ -360,46 +619,50 @@ aud.onerror=()=>{if(!bgOn)return;const n=trk()[0];if(++fails>=BG[S.bg.m].t.lengt
 function rBg(){
   $('bBg').textContent=bgOn?'背景音樂：播放中':'背景音樂';$('bgMini').hidden=!bgOn;if(!$('dBg').open)return;
   const b=S.bg,t=trk();
-  $('gMood').replaceChildren(...BG.map((x,i)=>el('button',{'aria-pressed':i===b.m,on(){if(S.bg.m!==i){S.bg.m=i;S.bg.i=0;save();bgOn?bgPlay():rBg()}$('gMood').children[i].focus()}},x.n,el('br'),el('small',{textContent:x.u}))));
+  $('gMood').replaceChildren(...BG.map((x,i)=>el('button',{'aria-pressed':i===b.m,on(){if(S.bg.m!==i){S.bg.m=i;S.bg.i=0;save();bgOn?bgPlay():rBg()}$('gMood').children[i].focus()}},x.n,el('br'),el('small',{textContent:MOOD[pageSk(C())]===i?'適合目前佈景':x.u}))));
   $('gTrk').replaceChildren(...BG[b.m].t.map((x,i)=>el('button',{'aria-pressed':i===b.i,on(){S.bg.i=i;save();fails=0;bgPlay();$('gTrk').children[i].focus()}},el('span',{textContent:x[0]}),el('small',{textContent:x[1]+'　'+x[2]}))));
   $('gNow').textContent=(bgOn?'播放中：':'已選：')+t[0]+'（'+t[1]+'，CC0）';$('gPlay').textContent=bgOn?'暫停':'播放';
-  press($('gLoop'),'m',b.loop);$('gVol').value=b.vol;$('gVolT').textContent='音量 '+b.vol;$('gStop').checked=b.stop;
+  press($('gLoop'),'m',b.loop);$('gVol').value=b.vol;$('gVolT').textContent='音量 '+b.vol;$('gStop').checked=b.stop;$('gFol').checked=b.fol;
 }
 const bgToggle=()=>{fails=0;bgOn?bgPause():bgPlay()};
 $('gPlay').onclick=bgToggle;$('bgMini').onclick=bgPause;$('gNext').onclick=()=>{fails=0;bgNext()};
 $('gLoop').onclick=e=>{if(e.target.dataset.m){S.bg.loop=e.target.dataset.m;aud.loop=S.bg.loop==='one';save();rBg()}};
 $('gVol').oninput=()=>{S.bg.vol=+$('gVol').value;setVol();save();$('gVolT').textContent='音量 '+S.bg.vol};
 $('gStop').onchange=()=>{S.bg.stop=$('gStop').checked;save()};
+$('gFol').onchange=()=>{S.bg.fol=$('gFol').checked;bgPick();save();rBg()};
 const gShow=src=>{$('gT').textContent=src?'音樂來源與授權':'背景音樂';$('gSrc').hidden=!src;$('gMain').hidden=src;rBg()};
 $('bBg').onclick=()=>{$('dBg').showModal();gShow(false);offState()};$('gClose').onclick=()=>$('dBg').close();$('gInfoB').onclick=()=>gShow(true);$('gBack').onclick=()=>gShow(false);
-$('gList').replaceChildren(...BG.flatMap(m=>m.t.map(t=>el('li',{},el('b',{textContent:t[0]}),'，作者 '+t[1]+'（'+m.n+'）。',el('a',{href:SRC+encodeURIComponent(t[0])+'.mp3',target:'_blank',rel:'noopener noreferrer',textContent:'取得來源'})))));
+$('gList').replaceChildren(...BG.flatMap(m=>m.t.map(t=>el('li',{},el('b',{textContent:t[0]}),'，作者 '+t[1]+'（'+m.n+'）。',el('a',{href:t[4]||SRC+encodeURIComponent(t[0])+'.mp3',target:'_blank',rel:'noopener noreferrer',textContent:'取得來源'})))));
 // 斷網使用：網站版才需要；直接開檔案時音樂本來就在電腦裡
 const canOff=web&&'caches'in window&&'serviceWorker'in navigator;let offBusy=false;$('gOff').hidden=!canOff;
 if(canOff)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ALL=BG.flatMap(m=>m.t.map(mUrl));
-async function offState(){if(!canOff||offBusy)return;try{const c=await caches.open('classroom-kit-music');let n=0;for(const u of ALL)if(await c.match(u))n++;$('gOff').disabled=n===ALL.length;$('gOff').textContent=n===ALL.length?ALL.length+' 首都已下載，可斷網使用':n?'下載其餘 '+(ALL.length-n)+' 首供斷網使用':'下載全部供斷網使用（48 MB）'}catch(e){$('gOff').hidden=true}}
+async function offState(){if(!canOff||offBusy)return;try{const c=await caches.open('classroom-kit-music');let n=0;for(const u of ALL)if(await c.match(u))n++;$('gOff').disabled=n===ALL.length;$('gOff').textContent=n===ALL.length?ALL.length+' 首都已下載，可斷網使用':n?'下載其餘 '+(ALL.length-n)+' 首供斷網使用':'下載全部供斷網使用（47 MB）'}catch(e){$('gOff').hidden=true}}
 $('gOff').onclick=async()=>{
   offBusy=true;$('gOff').disabled=true;let n=0,bad=0;
   try{const c=await caches.open('classroom-kit-music');for(const u of ALL){$('gOff').textContent='下載中 '+(++n)+' / '+ALL.length;if(await c.match(u))continue;try{const r=await fetch(u);if(r.status!==200)throw 0;await c.put(u,r)}catch(e){bad++}}}catch(e){bad=ALL.length}
   offBusy=false;$('gOff').disabled=false;toast(bad?bad+' 首沒有下載成功，請確認網路後再按一次':'全部下載完成');offState();
 };
 // 版面色彩
-let hScope='all',hId=null,hBase='';
+let hCat='base',hScope='all',hId=null,hBase='';
 const hVal=()=>JSON.stringify([$('hName').value,...BASE.map(k=>$('h_'+k).value)]),hDirty=()=>$('dTh').open&&!$('hForm').hidden&&hVal()!==hBase;
 const hRead=()=>Object.fromEntries(BASE.map(k=>[k,$('h_'+k).value]));
 const hSel=()=>hScope==='one'?C().th||S.th:S.th;
 function rTh(){
   const c=C(),sel=hSel(),own=S.pal.some(p=>p.id===sel);press($('hScope'),'m',hScope);
-  $('hInfo').textContent=hScope==='one'?(c.th?'「'+c.name+'」使用自己的配色':'「'+c.name+'」目前與全部班級相同，點選配色可單獨指定'):'點選後立即套用'+(c.th?'。「'+c.name+'」已單獨指定配色，不受這裡影響':'');
-  $('hOut').replaceChildren(...allPal().map(p=>{const v=derive(p),d=el('div',{className:'dots'},...[v.main,v.clay,v.bg,v.ink].map(x=>{const i=el('i');i.style.background=x;return i}));
-    return el('button',{'aria-pressed':p.id===sel,'data-p':p.id,on(){if(hScope==='one')C().th=p.id;else S.th=p.id;commit();rTh();$('hOut').querySelector('[data-p="'+p.id+'"]').focus()}},d,p.name)}));
-  $('hEdit').disabled=$('hDel').disabled=!own;$('hNew').disabled=S.pal.length>=12;$('hNew').textContent=S.pal.length>=12?'已達 12 組上限':'以此新增配色';$('hFollow').hidden=hScope!=='one'||!c.th;
+  $('hInfo').textContent=hScope==='one'?(c.th?'「'+c.name+'」使用自己的佈景':'「'+c.name+'」目前與全部班級相同，點選後可單獨指定'):'點選後立即套用'+(c.th?'。「'+c.name+'」已單獨指定佈景，不受這裡影響':'');
+  press($('hCat'),'m',hCat);const L=hCat==='base'?PRE:hCat==='own'?S.pal:TP.filter(p=>p.cat===hCat);
+  $('hNote').textContent=hCat==='own'&&!L.length?'還沒有自訂配色。先選一組素色，再按「以此新增配色」':hCat==='base'?'適合正式課堂、考試或公開觀課':hCat==='own'?'':'整頁、分組和加分板會一起更換，成員和分數不變';
+  $('hOut').replaceChildren(...L.map(p=>{let d;if(p.cat){d=el('div',{className:'pv scene'},...gtOf(p.id)[3].slice(0,4).map(x=>icon(x[1])));skin(d,p.id)}else{const v=derive(p);d=el('div',{className:'dots'},...[v.main,v.clay,v.bg,v.ink].map(x=>{const i=el('i');i.style.background=x;return i}))}
+    return el('button',{'aria-pressed':p.id===sel,'data-p':p.id,on(){if(hScope==='one')C().th=p.id;else S.th=p.id;bgPick();commit();rTh();$('hOut').querySelector('[data-p="'+p.id+'"]').focus()}},d,el('b',{textContent:p.name}))}));
+  $('hEdit').disabled=$('hDel').disabled=!own;const themed=!!gtOf(sel);$('hNew').disabled=S.pal.length>=12||themed;$('hEdit').hidden=$('hDel').hidden=hCat!=='own';$('hNew').hidden=hCat!=='own'&&hCat!=='base';$('hNew').textContent=S.pal.length>=12?'已達 12 組上限':'以此新增配色';$('hFollow').hidden=hScope!=='one'||!c.th;
 }
 function hOpen(id){
   hId=id;const p=palOf(id||hSel());let n=p.name;if(!id){let i=1;do n='我的配色 '+i++;while(allPal().some(x=>x.name===n))}
   $('hName').value=n;BASE.forEach(k=>$('h_'+k).value=p[k]);hBase=hVal();$('hT').textContent=id?'修改配色':'新增配色';$('hPick').hidden=true;$('hForm').hidden=false;rPre();$('hName').focus();
 }
-function hShow(){$('hT').textContent='版面色彩';$('hForm').hidden=true;$('hPick').hidden=false;rTh()}
+const catOf=()=>{const p=palOf(hSel());return p.cat||(S.pal.includes(p)?'own':'base')};
+function hShow(){hCat=catOf();$('hT').textContent='佈景主題';$('hForm').hidden=true;$('hPick').hidden=false;rTh()}
 function rPre(){const p=hRead(),f=faults(p);setVars($('hPre'),p);$('hFix').disabled=!f.length;$('hMsg').textContent=f.length?f.join('、')+'和底色太接近，不容易看清楚，請按「自動調整」或換顏色':'文字清楚，可以儲存';$('hMsg').className=f.length?'dan':''}
 async function hSave(){
   const name=$('hName').value.trim(),p=hRead(),f=faults(p);
@@ -411,24 +674,25 @@ async function hSave(){
 function hFix(){const q=fixPal(hRead());BASE.forEach(k=>$('h_'+k).value=q[k]);rPre()}
 async function hLeave(){if(!hDirty())return true;const r=await ask('配色還沒儲存','要先儲存剛才的修改嗎？',[['返回',null],['放棄變更','no','dan'],['儲存後繼續','yes','pri']]);return r==='no'||(r==='yes'&&await hSave())}
 $('bTh').onclick=()=>{hScope=C().th?'one':'all';hShow();$('dTh').showModal()};
-$('hScope').onclick=e=>{if(e.target.dataset.m){hScope=e.target.dataset.m;rTh()}};
+$('hScope').onclick=e=>{if(e.target.dataset.m){hScope=e.target.dataset.m;hCat=catOf();rTh()}};
+$('hCat').onclick=e=>{if(e.target.dataset.m){hCat=e.target.dataset.m;rTh()}};
 $('hNew').onclick=()=>hOpen(null);$('hEdit').onclick=()=>hOpen(hSel());$('hSave').onclick=hSave;$('hFix').onclick=hFix;
 $('hBack').onclick=async()=>{if(await hLeave())hShow()};$('hClose').onclick=()=>$('dTh').close();
-$('hFollow').onclick=()=>{C().th='';commit();rTh()};
+$('hFollow').onclick=()=>{C().th='';hCat=catOf();bgPick();commit();rTh()};
 $('hDel').onclick=async()=>{const p=palOf(hSel());if(!S.pal.includes(p))return;const n=S.cls.filter(c=>c.th===p.id).length;
-  if(await sure('刪除「'+p.name+'」？',(S.th===p.id?'全部班級會改回莫蘭迪綠。':'')+(n?n+' 個單獨指定這組配色的班級，會改為與全部班級相同。':'')+'刪除後無法復原。','刪除')){S.pal=S.pal.filter(x=>x!==p);if(S.th===p.id)S.th='green';S.cls.forEach(c=>{if(c.th===p.id)c.th=''});commit();rTh()}};
+  if(await sure('刪除「'+p.name+'」？',(S.th===p.id?'全部班級會改回莫蘭迪綠。':'')+(n?n+' 個單獨指定這組配色的班級，會改為與全部班級相同。':'')+'刪除後無法復原。','刪除')){S.pal=S.pal.filter(x=>x!==p);if(S.th===p.id)S.th='green';S.cls.forEach(c=>{if(c.th===p.id)c.th=''});hCat=catOf();commit();rTh()}};
 BASE.forEach(k=>$('h_'+k).oninput=rPre);
 $('dTh').addEventListener('cancel',async e=>{if($('hForm').hidden)return;e.preventDefault();if(await hLeave())hShow()});
 // 今日缺席
 function rAbs(){const c=C(),a=absent(c);$('aOut').replaceChildren(...c.st.map(s=>el('button',{textContent:s.n,'aria-pressed':a.includes(s.id),on(){const now=absent(c);c.abs={d:today(),ids:now.includes(s.id)?now.filter(i=>i!==s.id):[...now,s.id]};commit();const i=c.st.indexOf(s);rAbs();$('aOut').children[i].focus()}})))}
 $('bAbs').onclick=()=>{rAbs();$('dAbs').showModal()};$('aClose').onclick=()=>$('dAbs').close();
 // 共用
-$('cls').onchange=()=>{S.cur=$('cls').value;commit()};
+$('cls').onchange=()=>{S.cur=$('cls').value;bgPick();commit()};
 $('tabs').onclick=e=>{if(e.target.dataset.t){S.tab=e.target.dataset.t;commit()}};
 $('size').onclick=e=>{if(e.target.dataset.k){S.k=e.target.dataset.k;commit()}};
 document.querySelectorAll('.num').forEach(i=>i.addEventListener('focus',()=>i.select()));
 // 同一台裝置開兩個視窗時，以最後儲存的為準
-addEventListener('storage',e=>{if(e.key===KEY&&!rolling&&!dirty()&&!hDirty()){const n=load();if(n){const tab=S.tab,bg=S.bg;S=n;S.tab=tab;S.bg=bg;undo=[];rang=!S.t.end;render();if($('dTh').open&&$('hForm').hidden)rTh()}}});
+addEventListener('storage',e=>{if(e.key===KEY&&!rolling&&!dirty()&&!hDirty()&&!uD()&&!eD()){const n=load();if(n){const tab=S.tab,bg=S.bg;S=n;S.tab=tab;S.bg=bg;undo=[];rang=!S.t.end;render();if($('dTh').open&&$('hForm').hidden)rTh()}}});
 $('ver').textContent=VERSION;render();rBg();
 </script>
 </body>
