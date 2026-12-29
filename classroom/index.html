@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<!--
+  版本紀錄 課堂工具台 
+  版本：20261229_v4
+  
+  ── 近 5 版更新概要 ──
+  20261229_v4（2026-12-29）
+    ・背景音樂由每種氣氛 3 首增加為 5 首，共 25 首，全部為 CC0
+    ・新增：Painting Room、Infinite Peace、Shining Stars、Isolation Waltz、City Sunshine、And Just Like That、Busybody、Jungle Mission、From Page to Practice、Inventing Flight
+    ・來源與授權清單同步更新
+  20261229_v3（2026-12-29）
+    ・新增「背景音樂」：專注安靜、溫柔沉澱、輕快活潑、動腦競賽、鼓舞慶祝 5 種氣氛，各 3 首 CC0 音樂
+    ・可播放、暫停、下一首、整組或單曲循環、調音量，切換分頁不中斷，頁首可直接暫停
+    ・計時最後 2 秒音樂淡出，時間到先停音樂再響提示音，可關閉
+    ・保留每首的作者、來源與授權；音樂隨工具台存放，不連到外部音樂網站
+    ・網站版可下載全部音樂供斷網使用；檔案遺失時提示並改播下一首
+  20261229_v2（2026-12-29）
+    ・新增「色彩」：莫蘭迪綠、霧藍、陶土、藕紫、深色、高對比 6 組內建配色，點選立即套用
+    ・可套用到全部班級，也可只指定目前班級，切換班級時自動變色
+    ・可新增、修改、刪除自訂配色，最多 12 組，並納入備份與還原
+    ・文字和底色太接近時不能儲存，可按「自動調整」
+    ・第一版的名單、分數與備份檔可直接沿用
+  20261229_v1（2026-12-29）
+    ・抽籤：可一次抽多人，不重複，跳過今日缺席者，可替抽中者加分
+    ・分組：依組數或每組人數隨機分組，可複製結果
+    ・計時：常用時間、自訂分秒、暫停、加 1 分鐘、提示音，切換分頁仍持續
+    ・加分板：小組與個人計分，可復原、排序、歸零
+    ・公告：文字自動放大，可全螢幕
+    ・班級名單：多個班級、產生座號、備份還原、清除全部資料
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'self' file:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>課堂工具台</title>
+<style>
+:root{--main:#5F7360;--head:#687B64;--mint:#E7EAE2;--clay:#A7867A;--clay2:#F3E6DE;--sand:#CDBFA8;--line:#DDD6CA;--card:#FFFDF9;--bg:#F4F1EC;--ink:#38403A;--sub:#626A62;--red:#9A4636;--on:#fff;--onh:#fff;--k:1;
+--f13:calc(13px*var(--k));--f14:calc(14px*var(--k));--f15:calc(15px*var(--k));--f21:calc(21px*var(--k));--h:calc(38px*var(--k))}
+@media(pointer:coarse){:root{--h:calc(44px*var(--k))}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:400 var(--f15)/1.6 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.ctl{height:var(--h);padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);white-space:nowrap}
+button{cursor:pointer}button:hover{border-color:var(--main)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.pri{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}.dan{color:var(--red)}
+.big{height:calc(52px*var(--k));padding:0 30px;font-size:var(--f21)}
+header,nav{position:relative;z-index:1}header{background:var(--head);color:var(--onh)}header :focus-visible{outline-color:var(--onh)}
+.in{width:90%;max-width:1600px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+h1{font:700 calc(24px*var(--k))/1.3 "Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;margin:0 auto 0 0}
+header button,header select{color:var(--ink)}header select{max-width:200px}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px;min-width:calc(44px*var(--k))}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg [aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main);font-weight:600}
+nav{background:var(--card);border-bottom:1px solid var(--line)}nav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:800px}
+nav button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;height:calc(48px*var(--k));padding:0 4px;font-weight:600}
+nav [aria-selected=true]{border-color:var(--main);color:var(--main)}
+main{flex:1;padding:16px 0;display:flex}main>section{width:100%;display:flex;flex-direction:column;gap:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.stage{flex:1;min-height:260px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.win{font-weight:700;font-size:calc(clamp(44px,11vw,170px));line-height:1.2;color:var(--main)}.many .win{font-size:clamp(28px,5vw,76px);background:var(--mint);border-radius:12px;padding:12px 26px}
+.sub{color:var(--sub);font-size:var(--f14);text-align:center;margin:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(210px*var(--k))),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--main);border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}.card:nth-child(even){border-left-color:var(--clay)}
+.card h3{margin:0 0 6px;font-size:var(--f21)}.card p{margin:0;font-size:calc(19px*var(--k))}
+.nw{display:inline-block;max-width:100%}.sc{display:flex;flex-direction:column;gap:6px;text-align:center}.sc b{font-size:calc(52px*var(--k));line-height:1.1;font-variant-numeric:tabular-nums}
+.sc div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.sc div button{padding:0}.lead{background:var(--clay2)}
+.clock{font-weight:700;font-size:clamp(84px,min(25vw,48vh),380px);line-height:1;font-variant-numeric:tabular-nums;color:var(--main);pointer-events:none}.warn .clock{color:var(--red)}.done{background:var(--clay2)}
+.num{width:calc(72px*var(--k));text-align:center;padding:0 6px}
+#say{width:100%;height:calc(92px*var(--k));padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);resize:vertical}
+#sayOut{white-space:pre-wrap;font-weight:700;line-height:1.35;height:56vh;flex:none;overflow:hidden}
+dialog{border:0;border-radius:14px;padding:20px;width:min(720px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 10px;font:700 var(--f21)/1.4 "Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
+dialog label{display:block;font-weight:600;margin:10px 0 4px}dialog .tools{justify-content:flex-start;margin-top:10px}dialog .sub{text-align:left}
+#cName{width:100%}#cList{width:100%;height:190px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#ask{width:min(440px,92vw)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips [aria-pressed=true]{background:var(--clay2);border-color:var(--clay);text-decoration:line-through}.chips button{white-space:normal;height:auto;min-height:var(--h);max-width:100%;overflow-wrap:anywhere}
+footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;max-width:90vw}
+.sw{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--k))),1fr));margin:4px 0}
+.sw button{height:auto;padding:8px;white-space:normal;overflow-wrap:anywhere;text-align:left;border-width:2px}.sw [aria-pressed=true]{border-color:var(--main);font-weight:700}.sw [aria-pressed=true]::after{content:"（使用中）"}
+.dots{display:flex;height:calc(26px*var(--k));border-radius:5px;overflow:hidden;border:1px solid var(--line);margin-bottom:5px;pointer-events:none}.dots i{flex:1}.dots i:first-child{flex:2}
+.cols{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(calc(120px*var(--k)),1fr))}.cols input{width:100%;padding:3px;cursor:pointer}#hName{width:100%}
+#hPre{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px;background:var(--bg);color:var(--ink)}#hPre>b{display:block;background:var(--head);color:var(--onh);padding:8px 12px}#hPre>div{padding:12px}#hPre .pri{display:inline-block;padding:5px 14px;border-radius:8px;margin-top:8px}#hPre .sub{margin-top:6px}
+.trk button{width:100%;height:auto;min-height:var(--h);padding:6px 12px;display:flex;justify-content:space-between;gap:10px;text-align:left;white-space:normal;margin-bottom:6px}.trk small{font-size:var(--f13);opacity:.9;white-space:nowrap}.trk [aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main);font-weight:600}
+#gVol{flex:1;min-width:140px;accent-color:var(--main);height:var(--h)}#dBg .ck{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:400;min-height:var(--h)}#dBg .ck input{width:20px;height:20px;accent-color:var(--main)}
+#gSrc li{margin-bottom:8px;overflow-wrap:anywhere}#gSrc a{color:var(--main)}
+#hMsg{margin:10px 0 0;font-weight:600}
+@media(max-width:600px){.in{width:auto;margin:0 12px}h1{width:100%}header select{flex:1;min-width:calc(120px*var(--k))}}
+</style>
+</head>
+<body>
+<header><div class="in bar">
+<h1>課堂工具台</h1>
+<button id="mini" hidden></button><button id="bgMini" hidden>暫停音樂</button>
+<select id="cls" class="ctl" aria-label="選擇班級"></select>
+<button id="bAbs">今日缺席</button><button id="bCls">班級名單</button><button id="bBg">背景音樂</button><button id="bTh">色彩</button>
+<span class="seg" id="size" role="group" aria-label="字級"><button data-k=".93">小</button><button data-k="1">中</button><button data-k="1.13">大</button></span>
+<button id="full">全螢幕</button>
+</div></header>
+<nav><div class="in" role="tablist" id="tabs"><button role="tab" data-t="draw">抽籤</button><button role="tab" data-t="group">分組</button><button role="tab" data-t="timer">計時</button><button role="tab" data-t="score">加分板</button><button role="tab" data-t="say">公告</button></div></nav>
+<main class="in">
+<section id="p-draw"><div class="stage" id="dOut" aria-live="polite"></div><p class="sub" id="dInfo"></p>
+<div class="tools"><label>一次抽 <input id="dN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="1"> 人</label><button class="pri big" id="dGo">抽籤</button><button id="dPlus">抽中者加 1 分</button><button id="dReset">重新開始</button></div></section>
+<section id="p-group"><div class="tools"><span class="seg" id="gMode" role="group" aria-label="分組方式"><button data-m="count">分成幾組</button><button data-m="size">每組幾人</button></span><input id="gN" class="ctl num" type="text" inputmode="numeric" maxlength="2" aria-label="數量"><button class="pri" id="gGo">隨機分組</button><button id="gCopy">複製結果</button></div><p class="sub" id="gInfo"></p><div class="grid" id="gOut"></div></section>
+<section id="p-timer"><div class="stage" id="tBox"><div class="clock" id="tOut" role="timer"></div></div>
+<div class="tools"><button class="pri big" id="tGo">開始</button><button id="tAdd">加 1 分鐘</button><button id="tReset">重設</button></div>
+<div class="tools" id="tPre"><button data-m="1">1 分</button><button data-m="3">3 分</button><button data-m="5">5 分</button><button data-m="10">10 分</button><button data-m="20">20 分</button></div>
+<div class="tools"><input id="tM" class="ctl num" type="text" inputmode="numeric" maxlength="3" value="5" aria-label="分"> 分 <input id="tS" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="0" aria-label="秒"> 秒 <button id="tSet">設定時間</button><button id="tSnd"></button></div></section>
+<section id="p-score"><div class="tools"><span class="seg" id="sMode" role="group" aria-label="計分對象"><button data-m="group">小組</button><button data-m="one">個人</button></span><button id="sSort"></button><button id="sUndo">復原上一步</button><button id="sZero" class="dan">分數歸零</button></div><p class="sub" id="sInfo"></p><div class="grid" id="sOut"></div></section>
+<section id="p-say"><div class="stage" id="sayOut"></div><textarea id="say" lang="zh-Hant" inputmode="text" maxlength="500" placeholder="輸入要投影的內容，例如：打開課本第 52 頁，完成第 1 到 3 題" aria-label="公告內容"></textarea><div class="tools"><button id="sayFull" class="pri">全螢幕顯示</button><button id="sayClr">清空</button></div></section>
+</main>
+<footer class="in">名單與分數只存在這台裝置的瀏覽器，不會上傳。公用電腦用完請到「班級名單」清除全部資料。<br>背景音樂：FreePD，CC0 1.0，作者與來源見「背景音樂」。版本 <span id="ver"></span></footer>
+
+<dialog id="dCls"><h2>班級名單</h2>
+<label for="cName">班級名稱</label><input id="cName" class="ctl" type="text" lang="zh-Hant" inputmode="text" maxlength="30">
+<label for="cList">學生（一行一位，可只填座號）</label><textarea id="cList" lang="zh-Hant" inputmode="text"></textarea>
+<div class="tools">產生座號 1 到 <input id="cN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="30" aria-label="最後一號"> <button id="cGen">產生</button></div>
+<p class="sub">最多 100 位。只填座號就夠用時，建議不要填姓名。</p>
+<div class="tools"><button class="pri" id="cSave">儲存</button><button id="cNew">新增班級</button><button id="cClose">關閉</button><button id="cDel" class="dan">刪除這個班級</button></div>
+<label>備份與清除</label><div class="tools" style="margin-top:0"><button id="cExp">下載備份</button><button id="cImp">從備份還原</button><button id="cWipe" class="dan">清除全部資料</button><input id="cFile" type="file" accept=".json,application/json" hidden></div></dialog>
+<dialog id="dAbs"><h2>今日缺席</h2><p class="sub">點選缺席的學生，今天抽籤和分組會跳過。隔天自動恢復。</p><div class="chips" id="aOut" style="margin-top:10px"></div><div class="tools"><button class="pri" id="aClose">完成</button></div></dialog>
+<dialog id="dBg"><h2 id="gT">背景音樂</h2>
+<div id="gMain"><div class="sw" id="gMood" role="group" aria-label="氣氛"></div><div class="trk" id="gTrk" style="margin-top:10px"></div>
+<p class="sub" id="gNow" role="status"></p>
+<div class="tools"><button class="pri" id="gPlay">播放</button><button id="gNext">下一首</button><span class="seg" id="gLoop" role="group" aria-label="循環方式"><button data-m="mood">整組循環</button><button data-m="one">單曲循環</button></span></div>
+<div class="tools"><span id="gVolT"></span><input id="gVol" type="range" min="0" max="100" step="5" aria-label="音量"></div>
+<div class="tools"><label class="ck"><input id="gStop" type="checkbox">計時結束時淡出並停止音樂</label></div>
+<div class="tools"><button id="gOff">下載全部供斷網使用</button><button id="gInfoB">音樂來源與授權</button><button class="pri" id="gClose">完成</button></div></div>
+<div id="gSrc" hidden><p>以下音樂採用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 公眾領域貢獻宣告</a>，原始來源是 FreePD.com（官網已關閉）。本工具調整過音量並轉成較小的檔案。</p><ul id="gList"></ul><div class="tools"><button class="pri" id="gBack">返回</button></div></div></dialog>
+<dialog id="dTh"><h2 id="hT">版面色彩</h2>
+<div id="hPick"><div class="tools" style="margin-top:0"><span class="seg" id="hScope" role="group" aria-label="套用範圍"><button data-m="all">全部班級</button><button data-m="one">只限目前班級</button></span></div>
+<p class="sub" id="hInfo" style="margin:8px 0"></p><div class="sw" id="hOut"></div>
+<div class="tools"><button id="hNew">以此新增配色</button><button id="hEdit">修改</button><button id="hDel" class="dan">刪除</button><button id="hFollow">改回與全部班級相同</button><button class="pri" id="hClose">完成</button></div></div>
+<div id="hForm" hidden><label for="hName">配色名稱</label><input id="hName" class="ctl" type="text" lang="zh-Hant" inputmode="text" maxlength="12">
+<div class="cols"><label>主色<input id="h_main" class="ctl" type="color"></label><label>強調色<input id="h_acc" class="ctl" type="color"></label><label>頁面底色<input id="h_bg" class="ctl" type="color"></label><label>文字色<input id="h_ink" class="ctl" type="color"></label></div>
+<p id="hMsg" role="status"></p>
+<div id="hPre" aria-label="預覽"><b>預覽：課堂工具台</b><div><div class="card"><h3>第 1 組</h3><p>1 號、2 號、3 號</p><span class="pri">按鈕</span></div><p class="sub">說明文字會用這個顏色</p></div></div>
+<div class="tools"><button class="pri" id="hSave">儲存並套用</button><button id="hFix">自動調整</button><button id="hBack">取消</button></div></div></dialog>
+<dialog id="ask"><h2 id="askT"></h2><p id="askM"></p><div class="tools" id="askB"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const VERSION = '20261229_v4';
+const KEY='classroom-kit', $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const rnd=n=>{const m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const int=(el,min,max)=>{const v=el.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();const n=/^\d+$/.test(v)?+v:NaN;return n>=min&&n<=max?n:null};
+const seats=n=>Array.from({length:n},(_,i)=>(i+1)+' 號');
+// 配色：每組只存 4 個顏色，其他顏色由 derive() 推算
+const PRE=[
+  {id:'green',name:'莫蘭迪綠',main:'#5f7360',acc:'#a7867a',bg:'#f4f1ec',ink:'#38403a',x:{head:'#687b64',mint:'#e7eae2',clay2:'#f3e6de',line:'#ddd6ca',card:'#fffdf9',sub:'#626a62',red:'#9a4636',onh:'#ffffff'}},
+  {id:'blue',name:'霧藍',main:'#4f6b80',acc:'#a87f5c',bg:'#eef1f4',ink:'#2f3a44'},
+  {id:'clay',name:'陶土',main:'#8a5a48',acc:'#6f8373',bg:'#f6efea',ink:'#43352f'},
+  {id:'plum',name:'藕紫',main:'#75607f',acc:'#a8836f',bg:'#f2eef3',ink:'#3b3440'},
+  {id:'dark',name:'深色',main:'#9dbe9f',acc:'#d3a48f',bg:'#20251f',ink:'#ecefe8'},
+  {id:'high',name:'高對比',main:'#003e7e',acc:'#b34700',bg:'#ffffff',ink:'#000000',x:{line:'#555555'}}];
+const BASE=['main','acc','bg','ink'],HEX=/^#[0-9a-f]{6}$/;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const y=rgb(b);return'#'+rgb(a).map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const[r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const isDark=bg=>lum(bg)<.18;
+const push=(c,to,ok)=>{for(let i=0;i<=20;i++){const v=mix(c,to,i/20);if(ok(v))return v}return to};
+const onOf=c=>con('#ffffff',c)>=con('#000000',c)?'#ffffff':'#000000';
+function derive(p){
+  const d=isDark(p.bg),far=d?'#ffffff':'#000000',card=d?mix(p.bg,'#ffffff',.06):mix(p.bg,'#ffffff',.75),clay2=mix(card,p.acc,.18);
+  const v={main:p.main,clay:p.acc,bg:p.bg,ink:p.ink,card,head:p.main,mint:mix(card,p.main,.13),clay2,line:mix(p.bg,p.ink,.2),
+    sub:push(mix(p.ink,p.bg,.25),p.ink,c=>con(c,p.bg)>=4.5&&con(c,card)>=4.5),red:push(d?'#f0a090':'#9a4636',far,c=>con(c,card)>=4.5&&con(c,clay2)>=4.5),...p.x};
+  v.on=onOf(v.main);v.onh=v.onh||onOf(v.head);return v;
+}
+function faults(p){const v=derive(p),o=[];if(Math.min(con(p.ink,p.bg),con(p.ink,v.card),con(p.ink,v.clay2))<4.5)o.push('文字色');if(con(p.main,v.card)<4.5||con(p.main,v.mint)<3)o.push('主色');if(con(p.acc,v.card)<3)o.push('強調色');return o}
+function fixPal(p){
+  const q={...p},far=isDark(q.bg)?'#ffffff':'#000000';q.bg=push(q.bg,far==='#ffffff'?'#000000':'#ffffff',c=>con(c,far)>=8);
+  for(const[k,n]of[['acc','強調色'],['ink','文字色'],['main','主色']])q[k]=push(q[k],far,c=>!faults({...q,[k]:c}).includes(n));
+  return q;
+}
+const allPal=()=>PRE.concat(S.pal),palOf=id=>allPal().find(p=>p.id===id);
+const setVars=(e,p)=>{const v=derive(p);for(const k in v)e.style.setProperty('--'+k,v[k]);e.style.colorScheme=isDark(p.bg)?'dark':'light'};
+const newCls=(name,list)=>({id:uid(),name,th:'',st:list.map(n=>({id:uid(),n,s:0})),abs:{d:'',ids:[]},drawn:[],last:[],groups:[]});
+const fresh=()=>{const c=newCls('示範班級',seats(30));return{cls:[c],cur:c.id,th:'green',pal:[],tab:'draw',k:'1',gMode:'count',gN:6,sMode:'group',sort:false,snd:true,say:'',bg:{m:0,i:0,vol:40,loop:'mood',stop:true},t:{total:300,left:300,end:0}}};
+// 背景音樂：[曲名, 作者, 長度, 檔名]，檔案放在 music 資料夾
+const BG=[
+  {"n":"專注安靜","u":"自習、寫作","t":[["Study and Relax","Kevin MacLeod","3:43","study-and-relax.mp3"],["Kalimba Relaxation Music","Kevin MacLeod","7:08","kalimba-relaxation-music.mp3"],["Meditating Beat","Kevin MacLeod","2:37","meditating-beat.mp3"],["Painting Room","Kevin MacLeod","1:46","painting-room.mp3"],["Infinite Peace","Kevin MacLeod","1:16","infinite-peace.mp3"]]},
+  {"n":"溫柔沉澱","u":"進教室、閱讀","t":[["Lovely Piano Song","Rafael Krux","1:35","lovely-piano-song.mp3"],["Nostalgic Piano","Rafael Krux","3:16","nostalgic-piano.mp3"],["Pond","Rafael Krux","2:32","pond.mp3"],["Shining Stars","Rafael Krux","2:20","shining-stars.mp3"],["Isolation Waltz","Bryan Teoh","3:25","isolation-waltz.mp3"]]},
+  {"n":"輕快活潑","u":"討論、實作","t":[["Happy Whistling Ukulele","Rafael Krux","2:03","happy-whistling-ukulele.mp3"],["Ukulele Song","Rafael Krux","2:18","ukulele-song.mp3"],["Funshine","Kevin MacLeod","2:45","funshine.mp3"],["City Sunshine","Kevin MacLeod","3:05","city-sunshine.mp3"],["And Just Like That","Bryan Teoh","1:54","and-just-like-that.mp3"]]},
+  {"n":"動腦競賽","u":"搶答、挑戰","t":[["Managing Mischief","Bryan Teoh","2:44","managing-mischief.mp3"],["Funky Energy Loop","Kevin MacLeod","3:22","funky-energy-loop.mp3"],["Bit Bit Loop","Kevin MacLeod","1:16","bit-bit-loop.mp3"],["Busybody","Bryan Teoh","1:26","busybody.mp3"],["Jungle Mission","Rafael Krux","3:06","jungle-mission.mp3"]]},
+  {"n":"鼓舞慶祝","u":"頒獎、下課","t":[["Inspiration","Rafael Krux","2:18","inspiration.mp3"],["Elevate Inspirate","Bryan Teoh","1:04","elevate-inspirate.mp3"],["Pump up your Graduation","Kevin MacLeod","4:50","pump-up-your-graduation.mp3"],["From Page to Practice","Bryan Teoh","2:16","from-page-to-practice.mp3"],["Inventing Flight","Bryan Teoh","2:21","inventing-flight.mp3"]]}];
+const SRC='https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/';
+const cleanBg=b=>{b=b||{};const I=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d,m=I(b.m,BG.length,0);return{m,i:I(b.i,BG[m].t.length,0),vol:I(b.vol,101,40),loop:b.loop==='one'?'one':'mood',stop:b.stop!==false}};
+// 讀入的資料一律重新整理成已知格式，避免壞掉的備份讓網頁無法開啟
+function clean(o){
+  const f=fresh();if(!o||!Array.isArray(o.cls)||!o.cls.length||o.cls.length>60)return null;
+  const T=(v,n)=>String(v??'').slice(0,n),N=v=>Number.isFinite(v)?Math.max(-9999,Math.min(9999,Math.round(v))):0;
+  const pal=(Array.isArray(o.pal)?o.pal:[]).filter(p=>p&&BASE.every(k=>HEX.test(p[k]))).slice(0,12).map((p,i)=>{const q={id:/^u[a-z0-9]{1,19}$/.test(p.id)?p.id:'u'+uid(),name:T(p.name,12)||'配色 '+(i+1)};BASE.forEach(k=>q[k]=p[k]);return faults(q).length?fixPal(q):q});
+  const has=id=>[...PRE,...pal].some(p=>p.id===id);
+  const cls=o.cls.map(c=>{c=c||{};const st=(Array.isArray(c.st)?c.st:[]).slice(0,100).map(s=>({id:T(s?.id,20)||uid(),n:T(s?.n,30)||'（未命名）',s:N(s?.s)}));
+    const ok=new Set(st.map(s=>s.id)),I=a=>(Array.isArray(a)?a:[]).filter(x=>ok.has(x));
+    return{id:T(c.id,20)||uid(),name:T(c.name,30)||'未命名班級',th:has(c.th)?c.th:'',st,abs:{d:T(c.abs?.d,12),ids:I(c.abs?.ids)},drawn:I(c.drawn),last:I(c.last),groups:(Array.isArray(c.groups)?c.groups:[]).slice(0,50).map((g,i)=>({n:'第 '+(i+1)+' 組',ids:I(g?.ids),s:N(g?.s)}))}});
+  const P=(v,a,d)=>a.includes(v)?v:d,t=o.t||{},M=v=>Number.isFinite(v)?Math.max(0,Math.min(60000,v)):300;
+  return{th:has(o.th)?o.th:'green',pal,cls,cur:cls.some(c=>c.id===o.cur)?o.cur:cls[0].id,tab:P(o.tab,['draw','group','timer','score','say'],'draw'),k:P(o.k,['.93','1','1.13'],'1'),gMode:P(o.gMode,['count','size'],'count'),gN:Number.isInteger(o.gN)&&o.gN>0&&o.gN<=50?o.gN:f.gN,sMode:P(o.sMode,['group','one'],'group'),sort:!!o.sort,snd:o.snd!==false,say:T(o.say,500),bg:cleanBg(o.bg),t:{total:M(t.total)||300,left:M(t.left),end:Number.isFinite(t.end)?t.end:0}};
+}
+let S,warned=false,undo=[];
+const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
+S=load()||fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('瀏覽器不允許儲存，關閉網頁後資料會消失')}}}
+const C=()=>S.cls.find(c=>c.id===S.cur);
+const absent=c=>c.abs.d===today()?c.abs.ids:[];
+const here=c=>{const a=absent(c);return c.st.filter(s=>!a.includes(s.id))};
+const nm=(c,id)=>c.st.find(s=>s.id===id)?.n;
+function el(tag,o={},...kids){const e=document.createElement(tag);for(const k in o)k==='on'?e.addEventListener('click',o.on):k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...kids);return e}
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3000)}
+function ask(title,msg,opts){return new Promise(r=>{const d=$('ask');$('askT').textContent=title;$('askM').textContent=msg;let v=null;
+  $('askB').replaceChildren(...opts.map(([t,val,c])=>el('button',{textContent:t,className:c||'',on(){v=val;d.close()}})));d.onclose=()=>r(v);d.showModal()})}
+const sure=(t,m,b)=>ask(t,m,[['取消',false],[b,true,'dan']]);
+const press=(box,attr,v)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(v)));
+
+function render(){
+  const c=C();setVars(document.documentElement,palOf(c.th||S.th));document.documentElement.style.setProperty('--k',S.k);press($('size'),'k',S.k);
+  $('cls').replaceChildren(...S.cls.map(x=>el('option',{value:x.id,textContent:x.name})));$('cls').value=S.cur;
+  const a=absent(c).length;$('bAbs').textContent='今日缺席'+(a?' '+a+' 人':'');
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='p-'+S.tab);
+  rDraw(c);rGroup(c);rScore(c);rSay();tick();
+}
+const commit=()=>{save();render()};
+// 抽籤
+const pool=c=>here(c).filter(s=>!c.drawn.includes(s.id));
+function rDraw(c){
+  const o=$('dOut');o.classList.toggle('many',c.last.length>1);
+  o.replaceChildren(...(c.last.length?c.last.map(id=>el('div',{className:'win',textContent:nm(c,id)})):[el('p',{className:'sub',textContent:'按「抽籤」開始，抽過的人不會重複'})]));
+  const p=pool(c).length;$('dInfo').textContent='還沒抽到 '+p+' 人，已抽 '+c.drawn.length+' 人'+(p?'':'。全部抽完了，請按「重新開始」');
+  $('dGo').disabled=!p;$('dPlus').disabled=!c.last.length;$('dReset').disabled=!c.drawn.length;
+}
+let rolling=false;
+$('dGo').onclick=()=>{
+  const c=C(),p=pool(c),n=int($('dN'),1,20);if(rolling||!p.length)return;if(!n)return toast('一次可抽 1 到 20 人');
+  const pick=shuffle(p).slice(0,n).map(s=>s.id),done=()=>{rolling=false;c.last=pick;c.drawn.push(...pick);commit();if(pick.length<n)toast('只剩 '+pick.length+' 人可抽')};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return done();
+  rolling=true;$('dGo').disabled=$('dPlus').disabled=$('dReset').disabled=$('cls').disabled=$('bCls').disabled=$('bAbs').disabled=$('bTh').disabled=true;let i=0;const w=el('div',{className:'win'});$('dOut').classList.remove('many');$('dOut').replaceChildren(w);
+  const iv=setInterval(()=>{w.textContent=p[rnd(p.length)].n;if(++i>9){clearInterval(iv);$('cls').disabled=$('bCls').disabled=$('bAbs').disabled=$('bTh').disabled=false;done()}},70);
+};
+$('dReset').onclick=()=>{const c=C();c.drawn=[];c.last=[];commit()};
+$('dPlus').onclick=()=>{const c=C();mark(c);c.st.forEach(s=>{if(c.last.includes(s.id))s.s++});commit();toast('已加 1 分，可到「加分板」的「個人」查看')};
+// 分組
+function rGroup(c){
+  press($('gMode'),'m',S.gMode);if(document.activeElement!==$('gN'))$('gN').value=S.gN;
+  $('gInfo').textContent=c.groups.length?'共 '+c.groups.length+' 組，可到「加分板」替小組計分':'今天出席 '+here(c).length+' 人，設定數量後按「隨機分組」';
+  $('gCopy').disabled=!c.groups.length;
+  $('gOut').replaceChildren(...c.groups.map(g=>el('div',{className:'card'},el('h3',{textContent:g.n}),el('p',{},...(g.ids.length?g.ids.map((i,j)=>el('span',{className:'nw',textContent:nm(c,i)+(j<g.ids.length-1?'、':'')})):['（沒有成員）'])))));
+}
+$('gMode').onclick=e=>{if(e.target.dataset.m){S.gMode=e.target.dataset.m;commit()}};
+$('gGo').onclick=async()=>{
+  const c=C(),p=here(c),n=int($('gN'),1,50);if(!n)return toast('請輸入 1 到 50 的整數');if(!p.length)return toast('沒有出席的學生');
+  const k=S.gMode==='count'?n:Math.ceil(p.length/n);if(k>p.length)return toast('組數不能多於出席人數 '+p.length+' 人');if(k>50)return toast('最多分成 50 組');
+  if(c.groups.some(g=>g.s)&&!await sure('重新分組？','目前的小組分數會清除。','重新分組'))return;
+  const g=Array.from({length:k},(_,i)=>({n:'第 '+(i+1)+' 組',ids:[],s:0}));shuffle(p).forEach((s,i)=>g[i%k].ids.push(s.id));
+  c.groups=g;S.gN=n;undo=[];commit();
+};
+$('gCopy').onclick=async()=>{const c=C();try{await navigator.clipboard.writeText(c.groups.map(g=>g.n+'：'+g.ids.map(i=>nm(c,i)).join('、')).join('\n'));toast('已複製')}catch(e){toast('瀏覽器不允許複製，請自行選取文字')}};
+// 計時：以結束時刻計算，切換分頁或畫面變慢都不影響準確度
+let ac,rang=!S.t.end||S.t.end<=Date.now();
+const left=()=>S.t.end?Math.max(0,(S.t.end-Date.now())/1000):S.t.left;
+const fmt=s=>{s=Math.ceil(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){if(!S.snd||!ac)return;for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.45;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)}}
+function tick(){
+  const l=left(),run=S.t.end>0&&l>0;bgFade(run?l:0,!run&&S.t.end>0);if(S.t.end&&l<=0){S.t.end=0;S.t.left=0;save();if(!rang){rang=true;beep();toast('時間到')}}
+  $('tOut').textContent=fmt(l);$('tBox').classList.toggle('warn',l<=10);$('tBox').classList.toggle('done',l<=0);
+  $('tGo').textContent=run?'暫停':l>0&&l<S.t.total?'繼續':'開始';$('tSnd').textContent='提示音：'+(S.snd?'開':'關');
+  $('mini').hidden=!run||S.tab==='timer';$('mini').textContent='計時 '+fmt(l);
+}
+setInterval(tick,200);
+const setT=s=>{S.t={total:s,left:s,end:0};commit()};
+$('tGo').onclick=()=>{unlock();const l=left();if(S.t.end&&l>0){S.t.left=l;S.t.end=0}else{const s=l>0?l:S.t.total;S.t.left=s;S.t.end=Date.now()+s*1000;rang=false}commit()};
+$('tAdd').onclick=()=>{unlock();const l=left();if(S.t.end)S.t.end+=60000;else S.t.left=l+60;S.t.total=Math.max(S.t.total,l+60);commit()};
+$('tReset').onclick=()=>setT(S.t.total);
+$('tPre').onclick=e=>{if(e.target.dataset.m)setT(e.target.dataset.m*60)};
+$('tSet').onclick=()=>{const m=int($('tM'),0,999),s=int($('tS'),0,59);if(m===null||s===null||m+s===0)return toast('分請填 0 到 999，秒請填 0 到 59，不能都是 0');setT(m*60+s)};
+$('tSnd').onclick=()=>{S.snd=!S.snd;unlock();commit();beep()};
+$('mini').onclick=()=>{S.tab='timer';commit()};
+// 加分板
+function mark(c){undo.push({c:c.id,g:c.groups.map(g=>g.s),o:c.st.map(s=>[s.id,s.s])});if(undo.length>50)undo.shift()}
+function rScore(c){
+  press($('sMode'),'m',S.sMode);$('sSort').textContent=S.sort?'依分數排列':'依原順序排列';$('sUndo').disabled=!undo.some(u=>u.c===c.id);
+  const L=S.sMode==='group'?c.groups:c.st,top=Math.max(0,...L.map(x=>x.s));$('sZero').disabled=!L.some(x=>x.s);
+  $('sInfo').textContent=L.length?'':S.sMode==='group'?'還沒有分組，請先到「分組」按「隨機分組」':'名單是空的，請先到「班級名單」輸入學生';
+  const V=S.sort?L.slice().sort((a,b)=>b.s-a.s):L;
+  $('sOut').replaceChildren(...V.map(x=>{const add=(n,t)=>el('button',{textContent:t,'aria-label':x.n+(n>0?'加 ':'減 ')+Math.abs(n)+' 分',on(){mark(c);x.s=Math.max(-9999,Math.min(9999,x.s+n));commit()}});
+    return el('div',{className:'card sc'+(top>0&&x.s===top?' lead':'')},el('h3',{textContent:x.n}),el('b',{textContent:x.s}),el('div',{},add(-1,'−1'),add(1,'+1'),add(5,'+5')))}));
+}
+$('sMode').onclick=e=>{if(e.target.dataset.m){S.sMode=e.target.dataset.m;commit()}};
+$('sSort').onclick=()=>{S.sort=!S.sort;commit()};
+$('sUndo').onclick=()=>{const c=C();for(let i=undo.length-1;i>=0;i--)if(undo[i].c===c.id){const[u]=undo.splice(i,1);c.groups.forEach((g,j)=>g.s=u.g[j]??g.s);const m=new Map(u.o);c.st.forEach(s=>s.s=m.get(s.id)??s.s);return commit()}};
+$('sZero').onclick=async()=>{const c=C(),g=S.sMode==='group';if(await sure('分數歸零？',(g?'所有小組':'所有學生')+'的分數會變成 0，可按「復原上一步」還原。','歸零')){mark(c);(g?c.groups:c.st).forEach(x=>x.s=0);commit()}};
+// 公告：字盡量放大到剛好放得下
+function rSay(){if(document.activeElement!==$('say'))$('say').value=S.say;const o=$('sayOut');o.textContent=S.say||'公告內容會放大顯示在這裡';o.style.color=S.say?'':'var(--sub)';if(S.tab==='say')fit()}
+function fit(){const o=$('sayOut');let a=16,b=S.say?220:24;while(a<b){const m=Math.ceil((a+b)/2);o.style.fontSize=m+'px';if(o.scrollHeight>o.clientHeight||o.scrollWidth>o.clientWidth)b=m-1;else a=m}o.style.fontSize=a+'px';o.style.overflow=o.scrollHeight>o.clientHeight?'auto':'hidden'}
+$('say').oninput=()=>{S.say=$('say').value;save();rSay()};
+$('sayClr').onclick=()=>{S.say='';$('say').value='';commit()};
+$('sayOut').style.position='relative';
+const canFull=!!document.documentElement.requestFullscreen;$('full').hidden=$('sayFull').hidden=!canFull;
+const goFull=e=>document.fullscreenElement?document.exitFullscreen():e.requestFullscreen().catch(()=>toast('瀏覽器不允許全螢幕'));
+$('full').onclick=()=>goFull(document.documentElement);$('sayFull').onclick=()=>goFull($('sayOut'));
+addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement===document.documentElement?'離開全螢幕':'全螢幕';if(S.tab==='say')fit()});
+addEventListener('resize',()=>{if(S.tab==='say')fit()});
+// 班級名單
+let edit=null,base='';
+const val=()=>$('cName').value+'\n'+$('cList').value,dirty=()=>$('dCls').open&&val()!==base;
+function openCls(id){edit=id;const c=S.cls.find(x=>x.id===id);$('cName').value=c?c.name:'';$('cList').value=c?c.st.map(s=>s.n).join('\n'):'';base=val();$('cDel').disabled=!c||S.cls.length<2;$('cNew').disabled=!c;if(!$('dCls').open)$('dCls').showModal()}
+function saveCls(){
+  const name=$('cName').value.trim(),list=$('cList').value.split(/\r?\n/).map(x=>x.replace(/\t/g,' ').trim()).filter(Boolean);
+  if(!name){toast2('請填班級名稱');return false}if(!list.length){toast2('請至少填一位學生');return false}if(list.length>100){toast2('最多 100 位，目前 '+list.length+' 位');return false}
+  if(list.some(n=>n.length>30)){toast2('每位最多 30 個字');return false}
+  let c=S.cls.find(x=>x.id===edit);
+  if(!c){if(S.cls.length>=60){toast2('最多 60 個班級');return false}c=newCls(name,list);S.cls.push(c);S.cur=c.id;edit=c.id}
+  else{c.name=name;const old=c.st.slice();c.st=list.map(n=>{const i=old.findIndex(s=>s.n===n);return i<0?{id:uid(),n,s:0}:old.splice(i,1)[0]});
+    const ok=new Set(c.st.map(s=>s.id)),f=a=>a.filter(i=>ok.has(i));c.abs.ids=f(c.abs.ids);c.drawn=f(c.drawn);c.last=f(c.last);c.groups.forEach(g=>g.ids=f(g.ids))}
+  commit();openCls(c.id);toast('已儲存');return true;
+}
+const toast2=m=>ask('還不能儲存',m,[['知道了',true,'pri']]);
+async function leave(){if(!dirty())return true;const r=await ask('名單還沒儲存','要先儲存剛才的修改嗎？',[['返回',null],['放棄變更','no','dan'],['儲存後繼續','yes','pri']]);return r==='no'||(r==='yes'&&saveCls())}
+const closeCls=async()=>{if(await leave())$('dCls').close()};
+$('bCls').onclick=()=>openCls(S.cur);$('cSave').onclick=saveCls;$('cClose').onclick=closeCls;
+$('dCls').addEventListener('cancel',e=>{e.preventDefault();closeCls()});
+$('cNew').onclick=async()=>{if(await leave())openCls(null)};
+$('cGen').onclick=async()=>{const n=int($('cN'),1,99);if(!n)return toast2('座號請填 1 到 99');if($('cList').value.trim()&&!await sure('取代目前名單？','輸入框裡的名單會換成 1 到 '+n+' 號，按「儲存」後才生效。','取代'))return;$('cList').value=seats(n).join('\n')};
+$('cDel').onclick=async()=>{const c=S.cls.find(x=>x.id===edit);if(await sure('刪除「'+c.name+'」？','名單、分組和分數都會刪除，無法復原。','刪除')){S.cls=S.cls.filter(x=>x!==c);if(S.cur===c.id)S.cur=S.cls[0].id;commit();openCls(S.cur)}};
+$('cExp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));el('a',{href:u,download:'課堂工具台備份_'+today()+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('備份檔含有名單，請妥善保管')};
+$('cImp').onclick=()=>$('cFile').click();
+$('cFile').onchange=async()=>{const f=$('cFile').files[0];$('cFile').value='';if(!f)return;let d=null;try{if(f.size<5e6)d=clean(JSON.parse(await f.text()))}catch(e){}
+  if(!d)return ask('無法還原','這個檔案不是課堂工具台的備份檔，目前的資料沒有變動。',[['知道了',true,'pri']]);
+  if(await sure('用備份取代目前資料？','備份有 '+d.cls.length+' 個班級。目前的名單、分數和配色會被取代，無法復原。','還原')){S=d;undo=[];if(bgOn)bgPause();commit();openCls(S.cur);toast('已還原')}};
+$('cWipe').onclick=async()=>{if(await sure('清除全部資料？','所有班級、名單、分數、公告和自訂配色都會從這台裝置刪除，無法復原。','全部清除')){try{localStorage.removeItem(KEY)}catch(e){}if(bgOn)bgPause();S=fresh();undo=[];rang=true;$('say').value='';render();$('dCls').close();toast('已清除，恢復為示範班級')}};
+addEventListener('beforeunload',e=>{if(dirty()||hDirty()){e.preventDefault();e.returnValue=''}});
+// 背景音樂
+const aud=new Audio(),web=/^https?:$/.test(location.protocol),FADE=2;aud.preload='none';
+let bgOn=false,fails=0,gain=1;
+const trk=()=>BG[S.bg.m].t[S.bg.i],mUrl=t=>new URL('music/'+t[3],location.href).href;
+const setVol=()=>{aud.volume=S.bg.vol/100*gain};
+// 計時最後 2 秒漸弱，時間到就停，接著才響提示音
+function bgFade(l,end){
+  const g=bgOn&&S.bg.stop&&l>0&&l<=FADE?l/FADE:1;if(end&&bgOn&&S.bg.stop)bgPause();
+  if(g!==gain){gain=g;setVol()}
+}
+function bgPlay(){
+  const u=mUrl(trk());if(aud.src!==u)aud.src=u;aud.loop=S.bg.loop==='one';setVol();bgOn=true;rBg();
+  aud.play().catch(e=>{if(e.name==='NotAllowedError'){bgOn=false;rBg();toast('瀏覽器擋下播放，請再按一次「播放」')}});
+}
+function bgPause(){bgOn=false;aud.pause();rBg()}
+function bgNext(){S.bg.i=(S.bg.i+1)%BG[S.bg.m].t.length;save();bgPlay()}
+aud.onended=()=>{if(bgOn)bgNext()};aud.onplaying=()=>{fails=0};
+aud.onpause=()=>{if(bgOn&&!aud.ended&&!aud.error){bgOn=false;rBg()}};
+aud.onplay=()=>{if(!bgOn){bgOn=true;rBg()}};
+aud.onerror=()=>{if(!bgOn)return;const n=trk()[0];if(++fails>=BG[S.bg.m].t.length){fails=0;bgPause();toast('這組音樂都無法播放，請確認 music 資料夾或網路')}else{toast('無法播放「'+n+'」，改播下一首');bgNext()}};
+function rBg(){
+  $('bBg').textContent=bgOn?'背景音樂：播放中':'背景音樂';$('bgMini').hidden=!bgOn;if(!$('dBg').open)return;
+  const b=S.bg,t=trk();
+  $('gMood').replaceChildren(...BG.map((x,i)=>el('button',{'aria-pressed':i===b.m,on(){if(S.bg.m!==i){S.bg.m=i;S.bg.i=0;save();bgOn?bgPlay():rBg()}$('gMood').children[i].focus()}},x.n,el('br'),el('small',{textContent:x.u}))));
+  $('gTrk').replaceChildren(...BG[b.m].t.map((x,i)=>el('button',{'aria-pressed':i===b.i,on(){S.bg.i=i;save();fails=0;bgPlay();$('gTrk').children[i].focus()}},el('span',{textContent:x[0]}),el('small',{textContent:x[1]+'　'+x[2]}))));
+  $('gNow').textContent=(bgOn?'播放中：':'已選：')+t[0]+'（'+t[1]+'，CC0）';$('gPlay').textContent=bgOn?'暫停':'播放';
+  press($('gLoop'),'m',b.loop);$('gVol').value=b.vol;$('gVolT').textContent='音量 '+b.vol;$('gStop').checked=b.stop;
+}
+const bgToggle=()=>{fails=0;bgOn?bgPause():bgPlay()};
+$('gPlay').onclick=bgToggle;$('bgMini').onclick=bgPause;$('gNext').onclick=()=>{fails=0;bgNext()};
+$('gLoop').onclick=e=>{if(e.target.dataset.m){S.bg.loop=e.target.dataset.m;aud.loop=S.bg.loop==='one';save();rBg()}};
+$('gVol').oninput=()=>{S.bg.vol=+$('gVol').value;setVol();save();$('gVolT').textContent='音量 '+S.bg.vol};
+$('gStop').onchange=()=>{S.bg.stop=$('gStop').checked;save()};
+const gShow=src=>{$('gT').textContent=src?'音樂來源與授權':'背景音樂';$('gSrc').hidden=!src;$('gMain').hidden=src;rBg()};
+$('bBg').onclick=()=>{$('dBg').showModal();gShow(false);offState()};$('gClose').onclick=()=>$('dBg').close();$('gInfoB').onclick=()=>gShow(true);$('gBack').onclick=()=>gShow(false);
+$('gList').replaceChildren(...BG.flatMap(m=>m.t.map(t=>el('li',{},el('b',{textContent:t[0]}),'，作者 '+t[1]+'（'+m.n+'）。',el('a',{href:SRC+encodeURIComponent(t[0])+'.mp3',target:'_blank',rel:'noopener noreferrer',textContent:'取得來源'})))));
+// 斷網使用：網站版才需要；直接開檔案時音樂本來就在電腦裡
+const canOff=web&&'caches'in window&&'serviceWorker'in navigator;let offBusy=false;$('gOff').hidden=!canOff;
+if(canOff)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const ALL=BG.flatMap(m=>m.t.map(mUrl));
+async function offState(){if(!canOff||offBusy)return;try{const c=await caches.open('classroom-kit-music');let n=0;for(const u of ALL)if(await c.match(u))n++;$('gOff').disabled=n===ALL.length;$('gOff').textContent=n===ALL.length?ALL.length+' 首都已下載，可斷網使用':n?'下載其餘 '+(ALL.length-n)+' 首供斷網使用':'下載全部供斷網使用（48 MB）'}catch(e){$('gOff').hidden=true}}
+$('gOff').onclick=async()=>{
+  offBusy=true;$('gOff').disabled=true;let n=0,bad=0;
+  try{const c=await caches.open('classroom-kit-music');for(const u of ALL){$('gOff').textContent='下載中 '+(++n)+' / '+ALL.length;if(await c.match(u))continue;try{const r=await fetch(u);if(r.status!==200)throw 0;await c.put(u,r)}catch(e){bad++}}}catch(e){bad=ALL.length}
+  offBusy=false;$('gOff').disabled=false;toast(bad?bad+' 首沒有下載成功，請確認網路後再按一次':'全部下載完成');offState();
+};
+// 版面色彩
+let hScope='all',hId=null,hBase='';
+const hVal=()=>JSON.stringify([$('hName').value,...BASE.map(k=>$('h_'+k).value)]),hDirty=()=>$('dTh').open&&!$('hForm').hidden&&hVal()!==hBase;
+const hRead=()=>Object.fromEntries(BASE.map(k=>[k,$('h_'+k).value]));
+const hSel=()=>hScope==='one'?C().th||S.th:S.th;
+function rTh(){
+  const c=C(),sel=hSel(),own=S.pal.some(p=>p.id===sel);press($('hScope'),'m',hScope);
+  $('hInfo').textContent=hScope==='one'?(c.th?'「'+c.name+'」使用自己的配色':'「'+c.name+'」目前與全部班級相同，點選配色可單獨指定'):'點選後立即套用'+(c.th?'。「'+c.name+'」已單獨指定配色，不受這裡影響':'');
+  $('hOut').replaceChildren(...allPal().map(p=>{const v=derive(p),d=el('div',{className:'dots'},...[v.main,v.clay,v.bg,v.ink].map(x=>{const i=el('i');i.style.background=x;return i}));
+    return el('button',{'aria-pressed':p.id===sel,'data-p':p.id,on(){if(hScope==='one')C().th=p.id;else S.th=p.id;commit();rTh();$('hOut').querySelector('[data-p="'+p.id+'"]').focus()}},d,p.name)}));
+  $('hEdit').disabled=$('hDel').disabled=!own;$('hNew').disabled=S.pal.length>=12;$('hNew').textContent=S.pal.length>=12?'已達 12 組上限':'以此新增配色';$('hFollow').hidden=hScope!=='one'||!c.th;
+}
+function hOpen(id){
+  hId=id;const p=palOf(id||hSel());let n=p.name;if(!id){let i=1;do n='我的配色 '+i++;while(allPal().some(x=>x.name===n))}
+  $('hName').value=n;BASE.forEach(k=>$('h_'+k).value=p[k]);hBase=hVal();$('hT').textContent=id?'修改配色':'新增配色';$('hPick').hidden=true;$('hForm').hidden=false;rPre();$('hName').focus();
+}
+function hShow(){$('hT').textContent='版面色彩';$('hForm').hidden=true;$('hPick').hidden=false;rTh()}
+function rPre(){const p=hRead(),f=faults(p);setVars($('hPre'),p);$('hFix').disabled=!f.length;$('hMsg').textContent=f.length?f.join('、')+'和底色太接近，不容易看清楚，請按「自動調整」或換顏色':'文字清楚，可以儲存';$('hMsg').className=f.length?'dan':''}
+async function hSave(){
+  const name=$('hName').value.trim(),p=hRead(),f=faults(p);
+  if(!name){toast2('請填配色名稱');return false}if(allPal().some(x=>x.name===name&&x.id!==hId)){toast2('已經有「'+name+'」，請換一個名稱');return false}
+  if(f.length){if(!await ask('還不能儲存',f.join('、')+'和底色太接近，投影時不容易看清楚。',[['返回',false],['自動調整',true,'pri']]))return false;hFix();return false}
+  if(hId)Object.assign(palOf(hId),{name},p);else{if(S.pal.length>=12){toast2('最多 12 組自訂配色');return false}const id='u'+uid();S.pal.push({id,name,...p});if(hScope==='one')C().th=id;else S.th=id}
+  commit();hShow();toast('已儲存');return true;
+}
+function hFix(){const q=fixPal(hRead());BASE.forEach(k=>$('h_'+k).value=q[k]);rPre()}
+async function hLeave(){if(!hDirty())return true;const r=await ask('配色還沒儲存','要先儲存剛才的修改嗎？',[['返回',null],['放棄變更','no','dan'],['儲存後繼續','yes','pri']]);return r==='no'||(r==='yes'&&await hSave())}
+$('bTh').onclick=()=>{hScope=C().th?'one':'all';hShow();$('dTh').showModal()};
+$('hScope').onclick=e=>{if(e.target.dataset.m){hScope=e.target.dataset.m;rTh()}};
+$('hNew').onclick=()=>hOpen(null);$('hEdit').onclick=()=>hOpen(hSel());$('hSave').onclick=hSave;$('hFix').onclick=hFix;
+$('hBack').onclick=async()=>{if(await hLeave())hShow()};$('hClose').onclick=()=>$('dTh').close();
+$('hFollow').onclick=()=>{C().th='';commit();rTh()};
+$('hDel').onclick=async()=>{const p=palOf(hSel());if(!S.pal.includes(p))return;const n=S.cls.filter(c=>c.th===p.id).length;
+  if(await sure('刪除「'+p.name+'」？',(S.th===p.id?'全部班級會改回莫蘭迪綠。':'')+(n?n+' 個單獨指定這組配色的班級，會改為與全部班級相同。':'')+'刪除後無法復原。','刪除')){S.pal=S.pal.filter(x=>x!==p);if(S.th===p.id)S.th='green';S.cls.forEach(c=>{if(c.th===p.id)c.th=''});commit();rTh()}};
+BASE.forEach(k=>$('h_'+k).oninput=rPre);
+$('dTh').addEventListener('cancel',async e=>{if($('hForm').hidden)return;e.preventDefault();if(await hLeave())hShow()});
+// 今日缺席
+function rAbs(){const c=C(),a=absent(c);$('aOut').replaceChildren(...c.st.map(s=>el('button',{textContent:s.n,'aria-pressed':a.includes(s.id),on(){const now=absent(c);c.abs={d:today(),ids:now.includes(s.id)?now.filter(i=>i!==s.id):[...now,s.id]};commit();const i=c.st.indexOf(s);rAbs();$('aOut').children[i].focus()}})))}
+$('bAbs').onclick=()=>{rAbs();$('dAbs').showModal()};$('aClose').onclick=()=>$('dAbs').close();
+// 共用
+$('cls').onchange=()=>{S.cur=$('cls').value;commit()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){S.tab=e.target.dataset.t;commit()}};
+$('size').onclick=e=>{if(e.target.dataset.k){S.k=e.target.dataset.k;commit()}};
+document.querySelectorAll('.num').forEach(i=>i.addEventListener('focus',()=>i.select()));
+// 同一台裝置開兩個視窗時，以最後儲存的為準
+addEventListener('storage',e=>{if(e.key===KEY&&!rolling&&!dirty()&&!hDirty()){const n=load();if(n){const tab=S.tab,bg=S.bg;S=n;S.tab=tab;S.bg=bg;undo=[];rang=!S.t.end;render();if($('dTh').open&&$('hForm').hidden)rTh()}}});
+$('ver').textContent=VERSION;render();rBg();
+</script>
+</body>
+</html>
