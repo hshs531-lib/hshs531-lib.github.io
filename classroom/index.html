@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <!--
   版本紀錄 課堂工具台 
-  版本：20261229_v10
+  版本：20261229_v11
   
   ── 近 5 版更新概要 ──
+  20261229_v11（2026-12-29）
+    ・名單或題庫改過，超過 7 天沒有備份時，頁首出現「下載備份」；備份後自動消失
+    ・儲存名單時請瀏覽器長期保存資料；「班級名單」視窗顯示上次備份日期與瀏覽器是否同意
+    ・預留「互動」按鈕，互動系統正式啟用前不顯示
+    ・既有名單、分數與題庫不受影響
   20261229_v10（2026-12-29）
     ・新增「遊戲」分頁：同一份題庫可切換轉盤、配對、翻牌記憶、迷宮、快答、開箱、對錯判斷、拼字重組 8 種玩法
     ・題庫可自行輸入或從試算表貼上，可加干擾選項和解析；最多 30 份，每份 100 題，並納入備份與還原
@@ -25,14 +30,9 @@
     ・分組自動跟隨佈景，可另外指定或改回跟隨
     ・背景音樂依佈景預選氣氛，不自動播放，可關閉
     ・修正變裝角色放大題目時文字看不清楚
-  20261229_v6（2026-12-29）
-    ・分組新增 11 組主題布景：密室解謎、RPG 冒險、未來職業、戶外挑戰、科技與未來、自我認同與成長、社會觀察與思辨、Y2K 復古、變裝角色、霓虹螢光、桌遊電玩
-    ・每組主題有 12 個組名、專屬圖示與布景；更換主題不影響成員和分數，並同步到加分板與複製結果
-    ・創作思辨三個主題各附 12 題討論題目，可放大、換題、修改或關閉
-    ・可自訂組名、題目與布景；分組結果可全螢幕顯示
-    ・確認視窗連續開啟時不再誤關
   
   ── 更早版本（簡要）──
+  20261229_v6　分組主題與布景
   20261229_v5　更換一首專注安靜音樂
   20261229_v4　背景音樂增加為每種氣氛 5 首
   20261229_v3　新增背景音樂
@@ -62,7 +62,7 @@ header,nav{position:relative;z-index:1}header{background:var(--head);color:var(-
 .in{width:90%;max-width:1600px;margin:0 auto}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
 h1{font:700 calc(24px*var(--k))/1.3 "Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;margin:0 auto 0 0}
-header button,header select{color:var(--ink)}header select{max-width:200px}
+header button,header select{color:var(--ink)}#bkMini{background-color:var(--clay2);border:2px solid var(--clay);font-weight:600}header select{max-width:200px}
 .seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px;min-width:calc(44px*var(--k))}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
 .seg [aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main);font-weight:600}
 nav{background:var(--card);border-bottom:1px solid var(--line)}nav .in{display:grid;grid-template-columns:repeat(6,1fr);max-width:900px}
@@ -172,9 +172,9 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <body>
 <header><div class="in bar">
 <h1 id="ttl"><span>課堂工具台</span></h1>
-<button id="mini" hidden></button><button id="bgMini" hidden>暫停音樂</button>
+<button id="mini" hidden></button><button id="bkMini" hidden>下載備份</button><button id="bgMini" hidden>暫停音樂</button>
 <select id="cls" class="ctl" aria-label="選擇班級"></select>
-<button id="bAbs">今日缺席</button><button id="bCls">班級名單</button><button id="bBg">背景音樂</button><button id="bTh">佈景主題</button>
+<button id="bAbs">今日缺席</button><button id="bCls">班級名單</button><button id="bLive" hidden>互動</button><button id="bBg">背景音樂</button><button id="bTh">佈景主題</button>
 <span class="seg" id="size" role="group" aria-label="字級"><button data-k=".93">小</button><button data-k="1">中</button><button data-k="1.13">大</button></span>
 <button id="full">全螢幕</button>
 </div></header>
@@ -200,7 +200,7 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <div class="tools">產生座號 1 到 <input id="cN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="30" aria-label="最後一號"> <button id="cGen">產生</button></div>
 <p class="sub">最多 100 位。可直接從試算表貼上整份資料，只會保留學號和姓名，其他欄位（班級、性別、生日、電話等）一律不存。</p>
 <div class="tools"><button class="pri" id="cSave">儲存</button><button id="cNew">新增班級</button><button id="cClose">關閉</button><button id="cDel" class="dan">刪除這個班級</button></div>
-<label>備份與清除</label><div class="tools" style="margin-top:0"><button id="cExp">下載備份</button><button id="cImp">從備份還原</button><button id="cWipe" class="dan">清除全部資料</button><input id="cFile" type="file" accept=".json,application/json" hidden></div></dialog>
+<label>備份與清除</label><div class="tools" style="margin-top:0"><button id="cExp">下載備份</button><button id="cImp">從備份還原</button><button id="cWipe" class="dan">清除全部資料</button><input id="cFile" type="file" accept=".json,application/json" hidden></div><p class="sub" id="cBk" style="margin-top:8px"></p></dialog>
 <dialog id="dAbs"><h2>今日缺席</h2><p class="sub">點選缺席的學生，今天抽籤和分組會跳過。隔天自動恢復。</p><div class="chips" id="aOut" style="margin-top:10px"></div><div class="tools"><button class="pri" id="aClose">完成</button></div></dialog>
 <dialog id="dBg"><h2 id="gT">背景音樂</h2>
 <div id="gMain"><div class="sw" id="gMood" role="group" aria-label="氣氛"></div><div class="trk" id="gTrk" style="margin-top:10px"></div>
@@ -235,7 +235,7 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
-const VERSION = '20261229_v10';
+const VERSION = '20261229_v11';
 const KEY='classroom-kit', $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const rnd=n=>{const m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -485,7 +485,19 @@ function clean(o){
 let S,warned=false,undo=[];
 const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
 S=load()||fresh();const cut0=cut;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('瀏覽器不允許儲存，關閉網頁後資料會消失')}}}
+// 備份提醒：名單或題庫改過，超過 7 天沒有備份就提醒。另存一筆，只記指紋和時間，不含名單
+const BKEY=KEY+'-backup',WEEK=6048e5,LIVE=''; // LIVE：互動系統網址，正式啟用前留空，按鈕不顯示
+const sigOf=s=>{const t=JSON.stringify([s.cls.map(c=>[c.name,c.st.map(x=>x.n)]),s.banks.map(b=>[b.name,b.items])]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+'.'+t.length};
+let bk={};try{bk=JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){}
+const bkSet=o=>{bk=o;try{localStorage.setItem(BKEY,JSON.stringify(o))}catch(e){}rBk()};
+const bkDue=()=>!!bk.since&&Date.now()-bk.since>WEEK;
+function bkCheck(){const g=sigOf(S);if(g===bk.sig||(!bk.sig&&g===sigOf(fresh()))){if(bk.since)bkSet({sig:bk.sig,at:bk.at})}else if(!bk.since)bkSet({...bk,since:Date.now()});else rBk()}
+const bkDone=()=>bkSet({sig:sigOf(S),at:Date.now()});
+let kept=null;const day=t=>{const d=new Date(t);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
+function rBk(){$('bkMini').hidden=!bkDue();$('cBk').textContent=(bk.at?'上次備份：'+day(bk.at)+'。':'還沒有備份過。')+(bk.since?'之後名單或題庫有修改，建議下載備份。':'')+(kept===true?'瀏覽器已同意長期保存資料。':kept===false?'瀏覽器沒有保證長期保存，請定期備份。':'')}
+// 請瀏覽器不要自動清掉資料；是否同意由瀏覽器決定
+async function keep(ask){try{const n=navigator.storage;if(!n||!n.persisted){kept=false}else{kept=await n.persisted();if(!kept&&ask&&n.persist)kept=await n.persist()}}catch(e){kept=false}rBk()}
+function save(){bkCheck();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('瀏覽器不允許儲存，關閉網頁後資料會消失')}}}
 const C=()=>S.cls.find(c=>c.id===S.cur);
 const absent=c=>c.abs.d===today()?c.abs.ids:[];
 const here=c=>{const a=absent(c);return c.st.filter(s=>!a.includes(s.id))};
@@ -658,7 +670,7 @@ function saveCls(){
   if(!c){if(S.cls.length>=60){toast2('最多 60 個班級');return false}c=newCls(name,list);S.cls.push(c);S.cur=c.id;edit=c.id}
   else{c.name=name;const old=c.st.slice();c.st=list.map(n=>{const i=old.findIndex(s=>s.n===n);return i<0?{id:uid(),n,s:0}:old.splice(i,1)[0]});
     const ok=new Set(c.st.map(s=>s.id)),f=a=>a.filter(i=>ok.has(i));c.abs.ids=f(c.abs.ids);c.drawn=f(c.drawn);c.last=f(c.last);c.groups.forEach(g=>g.ids=f(g.ids))}
-  const m=cut;commit();openCls(c.id);toast(m?'已儲存，並整理 '+m+' 位，只保留學號和姓名':'已儲存');return true;
+  const m=cut;commit();keep(true);openCls(c.id);toast(m?'已儲存，並整理 '+m+' 位，只保留學號和姓名':'已儲存');return true;
 }
 const toast2=m=>ask('還不能儲存',m,[['知道了',true,'pri']]);
 async function leave(){if(!dirty())return true;const r=await ask('名單還沒儲存','要先儲存剛才的修改嗎？',[['返回',null],['放棄變更','no','dan'],['儲存後繼續','yes','pri']]);return r==='no'||(r==='yes'&&saveCls())}
@@ -668,12 +680,13 @@ $('dCls').addEventListener('cancel',e=>{e.preventDefault();closeCls()});
 $('cNew').onclick=async()=>{if(await leave())openCls(null)};
 $('cGen').onclick=async()=>{const n=int($('cN'),1,99);if(!n)return toast2('座號請填 1 到 99');if($('cList').value.trim()&&!await sure('取代目前名單？','輸入框裡的名單會換成 1 到 '+n+' 號，按「儲存」後才生效。','取代'))return;$('cList').value=seats(n).join('\n')};
 $('cDel').onclick=async()=>{const c=S.cls.find(x=>x.id===edit);if(await sure('刪除「'+c.name+'」？','名單、分組和分數都會刪除，無法復原。','刪除')){S.cls=S.cls.filter(x=>x!==c);if(S.cur===c.id)S.cur=S.cls[0].id;commit();openCls(S.cur)}};
-$('cExp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));el('a',{href:u,download:'課堂工具台備份_'+today()+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('備份檔含有名單，請妥善保管')};
+const exp=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));el('a',{href:u,download:'課堂工具台備份_'+today()+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('備份檔含有名單，請妥善保管')};$('cExp').onclick=$('bkMini').onclick=exp;$('bkMini').title='名單或題庫已超過 7 天沒有備份';
+if(/^https:\/\/script\.google\.com\//.test(LIVE)){$('bLive').hidden=false;$('bLive').onclick=()=>open(LIVE,'_blank','noopener')}
 $('cImp').onclick=()=>$('cFile').click();
 $('cFile').onchange=async()=>{const f=$('cFile').files[0];$('cFile').value='';if(!f)return;let d=null;try{if(f.size<5e6)d=clean(JSON.parse(await f.text()))}catch(e){}
   if(!d)return ask('無法還原','這個檔案不是課堂工具台的備份檔，目前的資料沒有變動。',[['知道了',true,'pri']]);
-  if(await sure('用備份取代目前資料？','備份有 '+d.cls.length+' 個班級。目前的名單、分數、題庫和配色會被取代，無法復原。','還原')){S=d;undo=[];G=null;if(bgOn)bgPause();commit();openCls(S.cur);toast('已還原')}};
-$('cWipe').onclick=async()=>{if(await sure('清除全部資料？','所有班級、名單、分數、公告、題庫和自訂配色都會從這台裝置刪除，無法復原。','全部清除')){try{localStorage.removeItem(KEY)}catch(e){}if(bgOn)bgPause();S=fresh();undo=[];rang=true;G=null;$('say').value='';render();$('dCls').close();toast('已清除，恢復為示範班級')}};
+  if(await sure('用備份取代目前資料？','備份有 '+d.cls.length+' 個班級。目前的名單、分數、題庫和配色會被取代，無法復原。','還原')){S=d;undo=[];G=null;if(bgOn)bgPause();commit();bkDone();keep(true);openCls(S.cur);toast('已還原')}};
+$('cWipe').onclick=async()=>{if(await sure('清除全部資料？','所有班級、名單、分數、公告、題庫和自訂配色都會從這台裝置刪除，無法復原。','全部清除')){try{localStorage.removeItem(KEY)}catch(e){}bkSet({});if(bgOn)bgPause();S=fresh();undo=[];rang=true;G=null;$('say').value='';render();$('dCls').close();toast('已清除，恢復為示範班級')}};
 addEventListener('beforeunload',e=>{if(dirty()||hDirty()||uD()||eD()||bD()){e.preventDefault();e.returnValue=''}});
 // 背景音樂
 const aud=new Audio(),web=/^https?:$/.test(location.protocol),FADE=2;aud.preload='none';
@@ -890,7 +903,8 @@ $('size').onclick=e=>{if(e.target.dataset.k){S.k=e.target.dataset.k;commit()}};
 document.querySelectorAll('.num').forEach(i=>i.addEventListener('focus',()=>i.select()));
 // 同一台裝置開兩個視窗時，以最後儲存的為準
 addEventListener('storage',e=>{if(e.key===KEY&&!rolling&&!dirty()&&!hDirty()&&!uD()&&!eD()&&!bD()){const n=load();if(n){const tab=S.tab,bg=S.bg;S=n;S.tab=tab;S.bg=bg;undo=[];rang=!S.t.end;render();if($('dTh').open&&$('hForm').hidden)rTh()}}});
-$('ver').textContent=VERSION;render();rBg();if(cut0){save();toast('名單已整理 '+cut0+' 位，只保留學號和姓名')}
+addEventListener('storage',e=>{if(e.key===BKEY){try{bk=JSON.parse(e.newValue)||{}}catch(x){bk={}}rBk()}});
+$('ver').textContent=VERSION;render();rBg();bkCheck();keep(sigOf(S)!==sigOf(fresh())&&!/Firefox/.test(navigator.userAgent));if(cut0){save();toast('名單已整理 '+cut0+' 位，只保留學號和姓名')}
 </script>
 </body>
 </html>
