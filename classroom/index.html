@@ -1,9 +1,18 @@
 <!DOCTYPE html>
 <!--
   版本紀錄 課堂工具台 
-  版本：20261229_v7
+  版本：20261229_v9
   
   ── 近 5 版更新概要 ──
+  20261229_v9（2026-12-29）
+    ・名單同時有學號、性別、姓名時，只保留學號和姓名；已存在的班級與還原的備份會自動整理
+    ・分數、分組、已抽紀錄不受影響
+    ・貼上名單時略過「學號、性別、姓名」標題列
+  20261229_v8（2026-12-29）
+    ・抽籤可選「不重複」或「可重複」；可重複時不影響已抽紀錄
+    ・抽籤動畫的格數與抽出人數相同；可選 1 秒或慢速，抽籤中可按「立即結束」
+    ・加分板直接點卡片就加 1 分，按鈕改為 −1、+2、+5，並顯示加分提示
+    ・全部按鈕統一可點、滑過、按下、已選、停用五種狀態，並隨佈景主題變化
   20261229_v7（2026-12-29）
     ・「色彩」改為「佈景主題」：11 組主題套用到整個工具台，包含頁首、背景、抽籤、計時、加分板、公告與視窗
     ・原有 6 組配色保留在「素色」，自訂配色在「我的配色」；預設仍是莫蘭迪綠
@@ -19,18 +28,10 @@
   20261229_v5（2026-12-29）
     ・專注安靜的 Study and Relax 換成 Snow Drift（HoliznaCC0，CC0，純演奏 Lo-fi），較適合 12 到 18 歲學生
     ・來源與授權清單同步更新，加入 Free Music Archive 發行頁
-  20261229_v4（2026-12-29）
-    ・背景音樂由每種氣氛 3 首增加為 5 首，共 25 首，全部為 CC0
-    ・新增：Painting Room、Infinite Peace、Shining Stars、Isolation Waltz、City Sunshine、And Just Like That、Busybody、Jungle Mission、From Page to Practice、Inventing Flight
-    ・來源與授權清單同步更新
-  20261229_v3（2026-12-29）
-    ・新增「背景音樂」：專注安靜、溫柔沉澱、輕快活潑、動腦競賽、鼓舞慶祝 5 種氣氛，各 3 首 CC0 音樂
-    ・可播放、暫停、下一首、整組或單曲循環、調音量，切換分頁不中斷，頁首可直接暫停
-    ・計時最後 2 秒音樂淡出，時間到先停音樂再響提示音，可關閉
-    ・保留每首的作者、來源與授權；音樂隨工具台存放，不連到外部音樂網站
-    ・網站版可下載全部音樂供斷網使用；檔案遺失時提示並改播下一首
   
   ── 更早版本（簡要）──
+  20261229_v4　背景音樂增加為每種氣氛 5 首
+  20261229_v3　新增背景音樂
   20261229_v2　新增版面色彩的選擇與管理
   20261229_v1　初版：抽籤、分組、計時、加分板、公告
 -->
@@ -49,7 +50,7 @@
 html,body{margin:0}body{background:var(--bg);color:var(--ink);font:400 var(--f15)/1.6 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.ctl{height:var(--h);padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);white-space:nowrap}
-button{cursor:pointer}button:hover{border-color:var(--main)}button:disabled{opacity:.45;cursor:default}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}button:not(:disabled){box-shadow:var(--bsh)}button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}select,input[type=checkbox],input[type=range],.ck{cursor:pointer}
 :focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 .pri{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}.dan{color:var(--red)}
 .big{height:calc(52px*var(--k));padding:0 30px;font-size:var(--f21)}
@@ -115,7 +116,7 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 .sk-costume,.pg-costume{background-image:repeating-linear-gradient(90deg,#0003 0 10px,#0000 10px 34px)}.sk-costume .card,.pg-costume .stage{border:3px solid var(--ac);border-radius:12px}.sk-costume .bdg{border-radius:50%}
 .sk-neon .card,.pg-neon .stage{border:2px solid var(--ac);border-radius:14px;box-shadow:0 0 14px var(--ac),inset 0 0 12px #0008}.sk-neon h3{color:var(--ac)}.sk-neon .bdg{box-shadow:0 0 12px var(--ac)}
 .sk-board,.pg-board{background-image:repeating-conic-gradient(#2c5c4622 0 25%,#0000 0 50%);background-size:56px 56px}.sk-board .card,.pg-board .stage{border:4px solid var(--ac);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}.sk-board .bdg{border-radius:4px}
-.scene .card.lead::after{content:"領先";position:absolute;top:6px;right:8px;font-size:var(--f13);font-weight:700;background-color:var(--ac);color:var(--oac);border-radius:6px;padding:0 8px}
+.scene .card.lead::after{content:"領先";position:absolute;top:6px;right:8px;font-size:var(--f13);font-weight:700;background-color:var(--ac);color:var(--oac,var(--on));border-radius:6px;padding:0 8px}
 /* 整頁佈景：底紋只在背景，文字都放在單色底上 */
 .sub:empty{display:none}.pgd main>section>.tools,.pgd main>section>.sub,.pgd footer.in{background-color:var(--card);border-radius:12px;padding:8px 14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.pgd footer.in{margin-bottom:12px}
 .pgd header{border-bottom:3px solid var(--ac)}h1{display:flex;align-items:center;gap:10px}h1 .ico{font-size:1.2em}
@@ -124,6 +125,24 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 .tile{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(190px*var(--k))),1fr));margin-top:12px}.tile button{height:auto;padding:0;overflow:hidden;border-width:3px;text-align:left;white-space:normal}.tile [aria-pressed=true]{border-color:var(--main)}.tile .pv{display:flex;flex-direction:row;justify-content:center;gap:10px;padding:14px 6px;background-color:var(--bg);color:var(--st);font-size:calc(30px*var(--k));border-radius:0;border:0;pointer-events:none}.tile b{display:block;padding:8px 10px;pointer-events:none}.tile [aria-pressed=true] b::after{content:"（使用中）"}
 .ta{width:100%;height:150px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 #dBig{width:min(1200px,96vw)}#dBig .scene{min-height:56vh;justify-content:center;text-align:center;padding:24px}#bigT{color:var(--st);font-weight:700;font-size:clamp(30px,6vw,84px);line-height:1.35;margin:0;overflow-wrap:anywhere}#bigT span{background-color:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 10px}
+/* 按鈕動態：--bsh 平常、--hsh 滑過、--psh 按下或已選；各佈景有自己的效果 */
+:root{--bsh:0 2px 0 var(--line);--hsh:0 5px 12px #00000033;--psh:inset 0 3px 6px #00000040}
+.pg-escape,.sk-escape{--bsh:0 2px 0 #5b4e38;--hsh:0 0 0 2px #f0c46566,0 0 16px #f0c46588}.pg-rpg,.sk-rpg{--bsh:0 2px 0 #c4a873;--hsh:0 0 0 2px #fbf2d9,0 0 0 4px #8c2f22}.pg-career,.sk-career{--bsh:0 2px 0 #c3ced8;--hsh:0 6px 14px #1f4f7a55}.pg-outdoor,.sk-outdoor{--bsh:0 2px 0 #b5c79d;--hsh:0 5px 0 #5c7a4a88}
+.pg-tech,.sk-tech{--bsh:0 0 0 1px #2f506a;--hsh:0 0 0 1px #7fe0f5,0 0 14px #7fe0f588}.pg-self,.sk-self{--bsh:0 2px 5px #6b4a6a26;--hsh:0 7px 18px #8a4a6e4d}.pg-society,.sk-society{--bsh:1px 1px 0 #52504a;--hsh:4px 4px 0 #1d1d1b}
+.pg-y2k,.sk-y2k{--bsh:0 2px 0 #c9c5e6;--hsh:0 0 0 3px #ffffff,0 5px 14px #a81f8477}.pg-costume,.sk-costume{--bsh:0 2px 0 #d8b98a;--hsh:0 0 0 2px #ffd98a,0 0 16px #ffd98aaa}.pg-neon,.sk-neon{--bsh:0 0 5px #7df9ff44;--hsh:0 0 8px #7df9ff,0 0 20px #7df9ffaa}.pg-board,.sk-board{--bsh:2px 2px 0 #9cbfa8;--hsh:4px 4px 0 #1f3a2c}
+nav button:not(:disabled),button.hit:not(:disabled){box-shadow:none}
+.seg [aria-pressed=true]:not(:disabled),.trk [aria-pressed=true]:not(:disabled),.chips [aria-pressed=true]:not(:disabled),.sw [aria-pressed=true]:not(:disabled),.tile [aria-pressed=true]:not(:disabled){box-shadow:var(--psh)}
+@media(hover:hover){button:not(:disabled):hover{background-color:var(--mint);border-color:var(--main);box-shadow:var(--hsh);transform:translateY(-2px);z-index:1}
+button.pri:not(:disabled):hover,.seg [aria-pressed=true]:not(:disabled):hover,.trk [aria-pressed=true]:not(:disabled):hover{background-color:var(--mainh);border-color:var(--mainh)}
+button.dan:not(:disabled):hover,.chips [aria-pressed=true]:not(:disabled):hover{background-color:var(--clay2);border-color:var(--red)}
+.seg button:not(:disabled):hover,nav button:not(:disabled):hover{transform:none}.seg button{position:relative}nav button:not(:disabled):hover{box-shadow:none;color:var(--ink);border-color:var(--main)}
+button.hit:not(:disabled):hover{background:none;box-shadow:none;transform:none;z-index:auto}.sc:hover{box-shadow:var(--hsh);transform:translateY(-2px)}select:hover,input.ctl:hover,textarea:hover{border-color:var(--main)}}
+button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.seg button:not(:disabled):active:active,nav button:not(:disabled):active:active{transform:translateY(2px)}button.hit:not(:disabled):active{transform:none;box-shadow:none}.sc:has(.hit:active){transform:translateY(2px);box-shadow:var(--psh)}
+/* 加分卡片：點名字或分數的任何空白處都加 1 分 */
+.sc{position:relative}.sc>.hit,.gc.sc>.hit{position:static;display:flex;flex-direction:column;gap:6px;align-items:stretch;width:100%;height:auto;padding:0;border:0;background:none;white-space:normal;text-align:center;overflow-wrap:anywhere}.hit::before{content:"";position:absolute;inset:0;border-radius:inherit}.sc>.pts{position:relative;z-index:2}.sc:has(.hit:focus-visible){outline:3px solid var(--clay);outline-offset:2px}.hit:focus-visible{outline:0}
+.fly{position:absolute!important;right:14%;top:34%;z-index:3;font-weight:700;font-size:calc(30px*var(--k));color:var(--oac,var(--on));background-color:var(--ac,var(--main));border-radius:999px;padding:0 12px;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){button,select,.sc{transition:transform .12s,box-shadow .15s,background-color .15s,border-color .15s}.fly{animation:fly .8s ease-out}.pop b{animation:pop .3s}.new .win{animation:pop .35s}}
+@keyframes fly{0%{opacity:0;transform:translateY(12px)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}@keyframes pop{50%{transform:scale(1.18)}}.sc b{display:block}
 @media(max-width:600px){#tCat,#hCat{display:grid;grid-template-columns:1fr 1fr;gap:4px}#tCat button,#hCat button{border-radius:8px;margin:0}}
 @media(max-width:600px){.in{width:auto;margin:0 12px}h1{width:100%}header select{flex:1;min-width:calc(120px*var(--k))}}
 </style>
@@ -140,7 +159,7 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 <nav><div class="in" role="tablist" id="tabs"><button role="tab" data-t="draw">抽籤</button><button role="tab" data-t="group">分組</button><button role="tab" data-t="timer">計時</button><button role="tab" data-t="score">加分板</button><button role="tab" data-t="say">公告</button></div></nav>
 <main class="in">
 <section id="p-draw"><div class="stage" id="dOut" aria-live="polite"></div><p class="sub" id="dInfo"></p>
-<div class="tools"><label>一次抽 <input id="dN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="1"> 人</label><button class="pri big" id="dGo">抽籤</button><button id="dPlus">抽中者加 1 分</button><button id="dReset">重新開始</button></div></section>
+<div class="tools"><span class="seg" id="dRep" role="group" aria-label="抽籤方式"><button data-m="1">不重複</button><button data-m="0">可重複</button></span><span class="seg" id="dSpd" role="group" aria-label="抽籤速度"><button data-m="0">1 秒</button><button data-m="1">慢速</button></span><label>一次抽 <input id="dN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="1"> 人</label><button class="pri big" id="dGo">抽籤</button><button id="dPlus">抽中者加 1 分</button><button id="dReset">重新開始</button></div></section>
 <section id="p-group"><div class="tools"><span class="seg" id="gMode" role="group" aria-label="分組方式"><button data-m="count">分成幾組</button><button data-m="size">每組幾人</button></span><input id="gN" class="ctl num" type="text" inputmode="numeric" maxlength="2" aria-label="數量"><button class="pri" id="gGo">隨機分組</button><button id="gTh"></button><button id="gQ" hidden></button><button id="gRe" hidden>全部換題</button><button id="gCopy">複製結果</button><button id="gFull">全螢幕顯示</button></div><p class="sub" id="gInfo"></p><div class="scene" id="gSc"><h2 class="stt" id="gStt"></h2><div class="grid" id="gOut"></div></div></section>
 <section id="p-timer"><div class="stage" id="tBox"><div class="clock" id="tOut" role="timer"></div></div>
 <div class="tools"><button class="pri big" id="tGo">開始</button><button id="tAdd">加 1 分鐘</button><button id="tReset">重設</button></div>
@@ -155,7 +174,7 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 <label for="cName">班級名稱</label><input id="cName" class="ctl" type="text" lang="zh-Hant" inputmode="text" maxlength="30">
 <label for="cList">學生（一行一位，可只填座號）</label><textarea id="cList" lang="zh-Hant" inputmode="text"></textarea>
 <div class="tools">產生座號 1 到 <input id="cN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="30" aria-label="最後一號"> <button id="cGen">產生</button></div>
-<p class="sub">最多 100 位。只填座號就夠用時，建議不要填姓名。</p>
+<p class="sub">最多 100 位。貼上「學號 性別 姓名」時，只會保留學號和姓名。</p>
 <div class="tools"><button class="pri" id="cSave">儲存</button><button id="cNew">新增班級</button><button id="cClose">關閉</button><button id="cDel" class="dan">刪除這個班級</button></div>
 <label>備份與清除</label><div class="tools" style="margin-top:0"><button id="cExp">下載備份</button><button id="cImp">從備份還原</button><button id="cWipe" class="dan">清除全部資料</button><input id="cFile" type="file" accept=".json,application/json" hidden></div></dialog>
 <dialog id="dAbs"><h2>今日缺席</h2><p class="sub">點選缺席的學生，今天抽籤和分組會跳過。隔天自動恢復。</p><div class="chips" id="aOut" style="margin-top:10px"></div><div class="tools"><button class="pri" id="aClose">完成</button></div></dialog>
@@ -188,7 +207,7 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
-const VERSION = '20261229_v7';
+const VERSION = '20261229_v9';
 const KEY='classroom-kit', $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const rnd=n=>{const m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -216,12 +235,12 @@ function derive(p){
   const X=p.x||{},card=X.card||(isDark(p.bg)?mix(p.bg,'#ffffff',.06):mix(p.bg,'#ffffff',.75)),d=isDark(X.card||p.bg),far=d?'#ffffff':'#000000',clay2=mix(card,p.acc,.18);
   const v={main:p.main,ac:p.main,st:p.ink,clay:p.acc,bg:p.bg,ink:p.ink,card,head:p.main,mint:mix(card,p.main,.13),clay2,line:mix(p.bg,p.ink,.2),
     sub:push(mix(p.ink,p.bg,.25),p.ink,c=>con(c,p.bg)>=4.5&&con(c,card)>=4.5),red:push(d?'#f0a090':'#9a4636',far,c=>con(c,card)>=4.5&&con(c,clay2)>=4.5),...p.x};
-  v.on=onOf(v.main);v.onh=v.onh||onOf(v.head);return v;
+  v.on=onOf(v.main);v.mainh=mix(v.main,v.on==='#ffffff'?'#000000':'#ffffff',.18);v.onh=v.onh||onOf(v.head);return v;
 }
-function faults(p){const v=derive(p),o=[];if(Math.min(con(p.ink,p.bg),con(p.ink,v.card),con(p.ink,v.clay2))<4.5)o.push('文字色');if(con(p.main,v.card)<4.5||con(p.main,v.mint)<3)o.push('主色');if(con(p.acc,v.card)<3)o.push('強調色');return o}
+function faults(p){const v=derive(p),o=[];if(Math.min(con(p.ink,p.bg),con(p.ink,v.card),con(p.ink,v.clay2),con(p.ink,v.mint))<4.5)o.push('文字色');if(con(p.main,v.card)<4.5||con(p.main,v.mint)<3)o.push('主色');if(con(p.acc,v.card)<3)o.push('強調色');return o}
 function fixPal(p){
   const q={...p},far=isDark(q.bg)?'#ffffff':'#000000';q.bg=push(q.bg,far==='#ffffff'?'#000000':'#ffffff',c=>con(c,far)>=8);
-  for(const[k,n]of[['acc','強調色'],['ink','文字色'],['main','主色']])q[k]=push(q[k],far,c=>!faults({...q,[k]:c}).includes(n));
+  for(const[k,n]of[['acc','強調色'],['main','主色'],['ink','文字色']])q[k]=push(q[k],far,c=>!faults({...q,[k]:c}).includes(n));
   return q;
 }
 const allPal=()=>PRE.concat(TP,S.pal),palOf=id=>allPal().find(p=>p.id===id);
@@ -389,7 +408,7 @@ const cleanQs=(q,T)=>{const o={};for(const k of ['tech','self','society','cus'])
 const cleanGt=(c,T,v7)=>{const g=c.gt||{},u=g.cus||{},L=(a,n,m)=>[...new Set((Array.isArray(a)?a:[]).map(x=>T(x,m).trim()).filter(Boolean))].slice(0,n),names=L(u.names,50,16);
   return{id:gtOf(g.id)||g.id==='cus'&&names.length||g.id==='num'&&v7?g.id:'auto',q:g.q!==false,cus:{names,qs:L(u.qs,100,100),sk:gtOf(u.sk)?u.sk:'num'}}};
 const newCls=(name,list)=>({id:uid(),name,th:'',st:list.map(n=>({id:uid(),n,s:0})),gt:{id:'auto',q:true,cus:{names:[],qs:[],sk:'num'}},abs:{d:'',ids:[]},drawn:[],last:[],groups:[]});
-const fresh=()=>{const c=newCls('示範班級',seats(30));return{v:7,cls:[c],cur:c.id,th:'green',pal:[],tab:'draw',k:'1',gMode:'count',gN:6,sMode:'group',sort:false,snd:true,say:'',bg:{m:0,i:0,vol:40,loop:'mood',stop:true,fol:true},t:{total:300,left:300,end:0}}};
+const fresh=()=>{const c=newCls('示範班級',seats(30));return{v:7,cls:[c],cur:c.id,nr:true,slow:false,th:'green',pal:[],tab:'draw',k:'1',gMode:'count',gN:6,sMode:'group',sort:false,snd:true,say:'',bg:{m:0,i:0,vol:40,loop:'mood',stop:true,fol:true},t:{total:300,left:300,end:0}}};
 // 背景音樂：[曲名, 作者, 長度, 檔名, 來源網址（省略時用 SRC）]，檔案放在 music 資料夾
 const BG=[
   {"n":"專注安靜","u":"自習、寫作","t":[["Snow Drift","HoliznaCC0","2:53","snow-drift.mp3","https://freemusicarchive.org/music/holiznacc0/winter-lofi/snow-drift/"],["Kalimba Relaxation Music","Kevin MacLeod","7:08","kalimba-relaxation-music.mp3"],["Meditating Beat","Kevin MacLeod","2:37","meditating-beat.mp3"],["Painting Room","Kevin MacLeod","1:46","painting-room.mp3"],["Infinite Peace","Kevin MacLeod","1:16","infinite-peace.mp3"]]},
@@ -399,21 +418,24 @@ const BG=[
   {"n":"鼓舞慶祝","u":"頒獎、下課","t":[["Inspiration","Rafael Krux","2:18","inspiration.mp3"],["Elevate Inspirate","Bryan Teoh","1:04","elevate-inspirate.mp3"],["Pump up your Graduation","Kevin MacLeod","4:50","pump-up-your-graduation.mp3"],["From Page to Practice","Bryan Teoh","2:16","from-page-to-practice.mp3"],["Inventing Flight","Bryan Teoh","2:21","inventing-flight.mp3"]]}];
 const SRC='https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/';
 const cleanBg=b=>{b=b||{};const I=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d,m=I(b.m,BG.length,0);return{m,i:I(b.i,BG[m].t.length,0),vol:I(b.vol,101,40),loop:b.loop==='one'?'one':'mood',stop:b.stop!==false,fol:b.fol!==false}};
+// 名單同時有學號（或座號）、性別、姓名時，只留號碼和姓名
+let cut=0;
+function trimSt(x){const p=x.split(/[\s,，]+/).filter(Boolean),g=p.findIndex(v=>/^[男女]生?$/.test(v)),i=p.findIndex(v=>/^\d+$/.test(v));if(p.length<3||g<0||i<0)return x;cut++;return[p[i],...p.filter((v,k)=>k!==g&&k!==i)].join(' ')}
 // 讀入的資料一律重新整理成已知格式，避免壞掉的備份讓網頁無法開啟
 function clean(o){
   const f=fresh();if(!o||!Array.isArray(o.cls)||!o.cls.length||o.cls.length>60)return null;
   const T=(v,n)=>String(v??'').slice(0,n),N=v=>Number.isFinite(v)?Math.max(-9999,Math.min(9999,Math.round(v))):0;
   const pal=(Array.isArray(o.pal)?o.pal:[]).filter(p=>p&&BASE.every(k=>HEX.test(p[k]))).slice(0,12).map((p,i)=>{const q={id:/^u[a-z0-9]{1,19}$/.test(p.id)?p.id:'u'+uid(),name:T(p.name,12)||'配色 '+(i+1)};BASE.forEach(k=>q[k]=p[k]);return faults(q).length?fixPal(q):q});
   const has=id=>[...PRE,...TP,...pal].some(p=>p.id===id);
-  const cls=o.cls.map(c=>{c=c||{};const st=(Array.isArray(c.st)?c.st:[]).slice(0,100).map(s=>({id:T(s?.id,20)||uid(),n:T(s?.n,30)||'（未命名）',s:N(s?.s)}));
+  const cls=o.cls.map(c=>{c=c||{};const st=(Array.isArray(c.st)?c.st:[]).slice(0,100).map(s=>({id:T(s?.id,20)||uid(),n:trimSt(T(s?.n,30))||'（未命名）',s:N(s?.s)}));
     const ok=new Set(st.map(s=>s.id)),I=a=>(Array.isArray(a)?a:[]).filter(x=>ok.has(x));
     return{id:T(c.id,20)||uid(),name:T(c.name,30)||'未命名班級',th:has(c.th)?c.th:'',st,gt:cleanGt(c,T,o.v>=7),abs:{d:T(c.abs?.d,12),ids:I(c.abs?.ids)},drawn:I(c.drawn),last:I(c.last),groups:(Array.isArray(c.groups)?c.groups:[]).slice(0,50).map((g,i)=>({n:'第 '+(i+1)+' 組',ids:I(g?.ids),s:N(g?.s),qs:cleanQs(g?.qs,T)}))}});
   const P=(v,a,d)=>a.includes(v)?v:d,t=o.t||{},M=v=>Number.isFinite(v)?Math.max(0,Math.min(60000,v)):300;
-  return{v:7,th:has(o.th)?o.th:'green',pal,cls,cur:cls.some(c=>c.id===o.cur)?o.cur:cls[0].id,tab:P(o.tab,['draw','group','timer','score','say'],'draw'),k:P(o.k,['.93','1','1.13'],'1'),gMode:P(o.gMode,['count','size'],'count'),gN:Number.isInteger(o.gN)&&o.gN>0&&o.gN<=50?o.gN:f.gN,sMode:P(o.sMode,['group','one'],'group'),sort:!!o.sort,snd:o.snd!==false,say:T(o.say,500),bg:cleanBg(o.bg),t:{total:M(t.total)||300,left:M(t.left),end:Number.isFinite(t.end)?t.end:0}};
+  return{v:7,nr:o.nr!==false,slow:o.slow===true,th:has(o.th)?o.th:'green',pal,cls,cur:cls.some(c=>c.id===o.cur)?o.cur:cls[0].id,tab:P(o.tab,['draw','group','timer','score','say'],'draw'),k:P(o.k,['.93','1','1.13'],'1'),gMode:P(o.gMode,['count','size'],'count'),gN:Number.isInteger(o.gN)&&o.gN>0&&o.gN<=50?o.gN:f.gN,sMode:P(o.sMode,['group','one'],'group'),sort:!!o.sort,snd:o.snd!==false,say:T(o.say,500),bg:cleanBg(o.bg),t:{total:M(t.total)||300,left:M(t.left),end:Number.isFinite(t.end)?t.end:0}};
 }
 let S,warned=false,undo=[];
 const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
-S=load()||fresh();
+S=load()||fresh();const cut0=cut;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('瀏覽器不允許儲存，關閉網頁後資料會消失')}}}
 const C=()=>S.cls.find(c=>c.id===S.cur);
 const absent=c=>c.abs.d===today()?c.abs.ids:[];
@@ -436,29 +458,37 @@ function render(){
 }
 const commit=()=>{save();render()};
 // 抽籤
-const pool=c=>here(c).filter(s=>!c.drawn.includes(s.id));
+let rolling=false,stopRoll=null;
+const pool=c=>S.nr?here(c).filter(s=>!c.drawn.includes(s.id)):here(c);
 function rDraw(c){
+  if(rolling)return;$('dGo').textContent='抽籤';
   const o=$('dOut');o.classList.toggle('many',c.last.length>1);
-  o.replaceChildren(...(c.last.length?c.last.map(id=>el('div',{className:'win',textContent:nm(c,id)})):[el('p',{className:'sub',textContent:'按「抽籤」開始，抽過的人不會重複'})]));
-  const p=pool(c).length;$('dInfo').textContent='還沒抽到 '+p+' 人，已抽 '+c.drawn.length+' 人'+(p?'':'。全部抽完了，請按「重新開始」');
-  $('dGo').disabled=!p;$('dPlus').disabled=!c.last.length;$('dReset').disabled=!c.drawn.length;
+  o.replaceChildren(...(c.last.length?c.last.map(id=>el('div',{className:'win',textContent:nm(c,id)})):[el('p',{className:'sub',textContent:S.nr?'按「抽籤」開始，抽過的人不會重複':'按「抽籤」開始，每次都從全部出席的人抽'})]));
+  const p=pool(c).length;press($('dRep'),'m',S.nr?1:0);press($('dSpd'),'m',S.slow?1:0);$('dInfo').textContent=!S.nr?(p?'可重複：每次都從出席的 '+p+' 人抽，同一次不會抽到同一人':'沒有出席的學生'):'還沒抽到 '+p+' 人，已抽 '+c.drawn.length+' 人'+(p?'':'。全部抽完了，請按「重新開始」');
+  $('dGo').disabled=!p;$('dPlus').disabled=!c.last.length;$('dReset').disabled=!c.drawn.length&&!c.last.length;
 }
-let rolling=false;
+
 $('dGo').onclick=()=>{
-  const c=C(),p=pool(c),n=int($('dN'),1,20);if(rolling||!p.length)return;if(!n)return toast('一次可抽 1 到 20 人');
-  const pick=shuffle(p).slice(0,n).map(s=>s.id),done=()=>{rolling=false;c.last=pick;c.drawn.push(...pick);commit();if(pick.length<n)toast('只剩 '+pick.length+' 人可抽')};
+  if(rolling)return stopRoll();const c=C(),p=pool(c),n=int($('dN'),1,20);if(!p.length)return;if(!n)return toast('一次可抽 1 到 20 人');
+  const pick=shuffle(p).slice(0,n).map(s=>s.id),done=()=>{rolling=false;c.last=pick;if(S.nr)c.drawn.push(...pick);commit();$('dOut').classList.remove('new');void $('dOut').offsetWidth;$('dOut').classList.add('new');if(pick.length<n)toast((S.nr?'只剩 ':'只有 ')+pick.length+' 人可抽')};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return done();
-  rolling=true;$('dGo').disabled=$('dPlus').disabled=$('dReset').disabled=$('cls').disabled=$('bCls').disabled=$('bAbs').disabled=$('bTh').disabled=true;let i=0;const w=el('div',{className:'win'});$('dOut').classList.remove('many');$('dOut').replaceChildren(w);
-  const iv=setInterval(()=>{w.textContent=p[rnd(p.length)].n;if(++i>9){clearInterval(iv);$('cls').disabled=$('bCls').disabled=$('bAbs').disabled=$('bTh').disabled=false;done()}},70);
+  const lock=['dPlus','dReset','cls','bCls','bAbs','bTh','dN'],T=S.slow?4000:1000,t0=performance.now(),k=pick.length,o=$('dOut');let tm=0;
+  rolling=true;lock.forEach(x=>$(x).disabled=true);$('dRep').querySelectorAll('button').forEach(b=>b.disabled=true);$('dSpd').querySelectorAll('button').forEach(b=>b.disabled=true);
+  $('dGo').textContent='立即結束';$('dInfo').textContent='抽籤中，按「立即結束」馬上看結果';
+  o.classList.remove('new');o.classList.toggle('many',k>1);const w=pick.map(()=>el('div',{className:'win'}));o.replaceChildren(...w);
+  stopRoll=()=>{clearTimeout(tm);stopRoll=null;lock.forEach(x=>$(x).disabled=false);document.querySelectorAll('#dRep button,#dSpd button').forEach(b=>b.disabled=false);done()};
+  const step=()=>{const q=(performance.now()-t0)/T;if(q>=1)return stopRoll();const r=shuffle(p);w.forEach((e,i)=>e.textContent=r[i].n);tm=setTimeout(step,Math.min(S.slow?60+340*q*q:70,Math.max(0,T-(performance.now()-t0))))};step();
 };
+$('dSpd').onclick=e=>{if(rolling||!e.target.dataset.m)return;S.slow=e.target.dataset.m==='1';commit()};
+$('dRep').onclick=e=>{if(rolling||!e.target.dataset.m)return;S.nr=e.target.dataset.m==='1';commit()};
 $('dReset').onclick=()=>{const c=C();c.drawn=[];c.last=[];commit()};
 $('dPlus').onclick=()=>{const c=C();mark(c);c.st.forEach(s=>{if(c.last.includes(s.id))s.s++});commit();toast('已加 1 分，可到「加分板」的「個人」查看')};
 // 分組主題
 function gInfo(c){const g=c.gt,pg=pageSk(c);if(g.id==='cus')return{id:'cus',name:'自訂',names:g.cus.names.map((n,i)=>[n,GEN[i%GEN.length]]),qs:g.cus.qs,sk:g.cus.sk==='num'?pg:g.cus.sk};const t=gtOf(g.id==='auto'?pg:g.id);return t?{id:t[0],name:t[2],names:t[3],qs:t[4],sk:t[0]}:{id:'num',name:'數字',names:[],qs:[],sk:'num'}}
 const gName=(c,i)=>{const n=gInfo(c).names[i];return n?(i+1)+' '+n[0]:'第 '+(i+1)+' 組'};
 const SV=['bg','card','ink','sub','line','st'];
-function skin(e,id){e.className=e.className.replace(/ ?sk-\w+/g,'');const s=SK[id];SV.concat('clay2','main','on','clay').forEach(k=>e.style.removeProperty('--'+k));if(!s)return;e.classList.add('sk-'+id);
-  SV.forEach((k,i)=>e.style.setProperty('--'+k,s[i]));e.style.setProperty('--clay2',mix(s[1],s[6][0],.1));e.style.setProperty('--main',PG[id][0]);e.style.setProperty('--on',onOf(PG[id][0]));e.style.setProperty('--clay',PG[id][1])}
+function skin(e,id){e.className=e.className.replace(/ ?sk-\w+/g,'');const s=SK[id];SV.concat('clay2','main','on','clay','mint','mainh').forEach(k=>e.style.removeProperty('--'+k));if(!s)return;e.classList.add('sk-'+id);
+  SV.forEach((k,i)=>e.style.setProperty('--'+k,s[i]));e.style.setProperty('--clay2',mix(s[1],s[6][0],.1));e.style.setProperty('--main',PG[id][0]);e.style.setProperty('--on',onOf(PG[id][0]));e.style.setProperty('--clay',PG[id][1]);const d=derive(TP.find(t=>t.id===id));e.style.setProperty('--mint',d.mint);e.style.setProperty('--mainh',d.mainh)}
 function gCard(c,i,cls,...kids){const t=gInfo(c);if(t.id==='num')return el('div',{className:cls},...kids);const s=SK[t.sk],a=s?s[6][i%s[6].length]:['#5f7360','#8a5a48','#4f6b80','#75607f'][i%4],n=t.names[i],w=icon(n?n[1]:'users-group');w.classList.add('wm');
   const e=el('div',{className:cls+' gc'},w,...kids);e.style.setProperty('--ac',a);e.style.setProperty('--oac',onOf(a));return e}
 function gHead(c,i){const t=gInfo(c),h=el('h3',{textContent:gName(c,i)});return t.id==='num'?h:el('div',{className:'gh'},el('span',{className:'bdg'},icon(t.names[i]?t.names[i][1]:'users-group')),h)}
@@ -545,11 +575,12 @@ function mark(c){undo.push({c:c.id,g:c.groups.map(g=>g.s),o:c.st.map(s=>[s.id,s.
 function rScore(c){
   press($('sMode'),'m',S.sMode);$('sSort').textContent=S.sort?'依分數排列':'依原順序排列';$('sUndo').disabled=!undo.some(u=>u.c===c.id);
   const L=S.sMode==='group'?c.groups:c.st,top=Math.max(0,...L.map(x=>x.s));$('sZero').disabled=!L.some(x=>x.s);
-  $('sInfo').textContent=L.length?'':S.sMode==='group'?'還沒有分組，請先到「分組」按「隨機分組」':'名單是空的，請先到「班級名單」輸入學生';
+  $('sInfo').textContent=L.length?'點一下卡片加 1 分':S.sMode==='group'?'還沒有分組，請先到「分組」按「隨機分組」':'名單是空的，請先到「班級名單」輸入學生';
   const G=S.sMode==='group';const sk=!L.length?'num':G?gInfo(c).sk:pageSk(c);skin($('sSc'),sk);$('sSc').classList.toggle('same',sk!=='num'&&sk===pageSk(c));
   const V=S.sort?L.slice().sort((a,b)=>b.s-a.s):L;
-  $('sOut').replaceChildren(...V.map(x=>{const add=(n,t)=>el('button',{textContent:t,'aria-label':(G?gName(c,L.indexOf(x)):x.n)+(n>0?'加 ':'減 ')+Math.abs(n)+' 分',on(){mark(c);x.s=Math.max(-9999,Math.min(9999,x.s+n));commit()}});
-    const cl='card sc'+(top>0&&x.s===top?' lead':''),k=L.indexOf(x);return(G?(...a)=>gCard(c,k,cl,gHead(c,k),...a):(...a)=>{const e=el('div',{className:cl},el('h3',{textContent:x.n}),...a),q=SK[sk];if(q){const z=q[6][k%q[6].length];e.style.setProperty('--ac',z);e.style.setProperty('--oac',onOf(z))}return e})(el('b',{textContent:x.s}),el('div',{},add(-1,'−1'),add(1,'+1'),add(5,'+5')))}));
+  $('sOut').replaceChildren(...V.map(x=>{const add=(n,t)=>el('button',{textContent:t,'aria-label':(G?gName(c,L.indexOf(x)):x.n)+(n>0?'加 ':'減 ')+Math.abs(n)+' 分',on(){give(x,n,L.indexOf(x),n<0?1:n===2?2:3)}});const give=(x,n,k,b)=>{mark(c);x.s=Math.max(-9999,Math.min(9999,x.s+n));commit();const e=$('sOut').querySelector('[data-k="'+k+'"]');if(!e)return;e.querySelectorAll('button')[b].focus({preventScroll:true});e.classList.add('pop');e.append(el('span',{className:'fly',textContent:(n>0?'+':'−')+Math.abs(n),'aria-hidden':'true'}))};
+    const cl='card sc'+(top>0&&x.s===top?' lead':''),k=L.indexOf(x);const hit=el('button',{className:'hit','aria-label':(G?gName(c,k):x.n)+'，目前 '+x.s+' 分，點一下加 1 分',on(){give(x,1,k,0)}},G?gHead(c,k):el('h3',{textContent:x.n}),el('b',{textContent:x.s})),pts=el('div',{className:'pts'},add(-1,'−1'),add(2,'+2'),add(5,'+5'));
+    let e;if(G)e=gCard(c,k,cl,hit,pts);else{e=el('div',{className:cl},hit,pts);const q=SK[sk];if(q){const z=q[6][k%q[6].length];e.style.setProperty('--ac',z);e.style.setProperty('--oac',onOf(z))}}e.dataset.k=k;return e}));
 }
 $('sMode').onclick=e=>{if(e.target.dataset.m){S.sMode=e.target.dataset.m;commit()}};
 $('sSort').onclick=()=>{S.sort=!S.sort;commit()};
@@ -571,14 +602,14 @@ let edit=null,base='';
 const val=()=>$('cName').value+'\n'+$('cList').value,dirty=()=>$('dCls').open&&val()!==base;
 function openCls(id){edit=id;const c=S.cls.find(x=>x.id===id);$('cName').value=c?c.name:'';$('cList').value=c?c.st.map(s=>s.n).join('\n'):'';base=val();$('cDel').disabled=!c||S.cls.length<2;$('cNew').disabled=!c;if(!$('dCls').open)$('dCls').showModal()}
 function saveCls(){
-  const name=$('cName').value.trim(),list=$('cList').value.split(/\r?\n/).map(x=>x.replace(/\t/g,' ').trim()).filter(Boolean);
+  cut=0;const name=$('cName').value.trim(),list=$('cList').value.split(/\r?\n/).map(x=>x.replace(/\t/g,' ').trim()).filter(x=>x&&!/^(學號|座號|性別|姓名|[\s,，])+$/.test(x)).map(trimSt);
   if(!name){toast2('請填班級名稱');return false}if(!list.length){toast2('請至少填一位學生');return false}if(list.length>100){toast2('最多 100 位，目前 '+list.length+' 位');return false}
   if(list.some(n=>n.length>30)){toast2('每位最多 30 個字');return false}
   let c=S.cls.find(x=>x.id===edit);
   if(!c){if(S.cls.length>=60){toast2('最多 60 個班級');return false}c=newCls(name,list);S.cls.push(c);S.cur=c.id;edit=c.id}
   else{c.name=name;const old=c.st.slice();c.st=list.map(n=>{const i=old.findIndex(s=>s.n===n);return i<0?{id:uid(),n,s:0}:old.splice(i,1)[0]});
     const ok=new Set(c.st.map(s=>s.id)),f=a=>a.filter(i=>ok.has(i));c.abs.ids=f(c.abs.ids);c.drawn=f(c.drawn);c.last=f(c.last);c.groups.forEach(g=>g.ids=f(g.ids))}
-  commit();openCls(c.id);toast('已儲存');return true;
+  const m=cut;commit();openCls(c.id);toast(m?'已儲存，並移除 '+m+' 位學生的性別':'已儲存');return true;
 }
 const toast2=m=>ask('還不能儲存',m,[['知道了',true,'pri']]);
 async function leave(){if(!dirty())return true;const r=await ask('名單還沒儲存','要先儲存剛才的修改嗎？',[['返回',null],['放棄變更','no','dan'],['儲存後繼續','yes','pri']]);return r==='no'||(r==='yes'&&saveCls())}
@@ -693,7 +724,7 @@ $('size').onclick=e=>{if(e.target.dataset.k){S.k=e.target.dataset.k;commit()}};
 document.querySelectorAll('.num').forEach(i=>i.addEventListener('focus',()=>i.select()));
 // 同一台裝置開兩個視窗時，以最後儲存的為準
 addEventListener('storage',e=>{if(e.key===KEY&&!rolling&&!dirty()&&!hDirty()&&!uD()&&!eD()){const n=load();if(n){const tab=S.tab,bg=S.bg;S=n;S.tab=tab;S.bg=bg;undo=[];rang=!S.t.end;render();if($('dTh').open&&$('hForm').hidden)rTh()}}});
-$('ver').textContent=VERSION;render();rBg();
+$('ver').textContent=VERSION;render();rBg();if(cut0){save();toast('名單已移除 '+cut0+' 位學生的性別，只保留學號和姓名')}
 </script>
 </body>
 </html>
