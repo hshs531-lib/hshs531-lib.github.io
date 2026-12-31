@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  版本紀錄 課堂工具台 
+  版本：20261230_v1
+  
+  ── 近 5 版更新概要 ──
+  20261230_v1（2026-12-30）
+    ・「遊戲」分頁新增「製作測驗」：用現有題庫產生連結給學生自主練習，有計分、連對加分、限時、錯題解析，可以只練錯題
+    ・測驗不用登入，也不傳送學生答案；製作時提醒老師看不到全班成績、不適合正式考試，學生開始前和看成果時也會提醒
+    ・新增學生代碼入口頁 join，輸入 6 位數代碼就進入課堂互動
+    ・「班級名單」新增「存到我的雲端硬碟」步驟說明
+    ・修正離線功能：只保存工具台本身，不會被同資料夾的其他網頁蓋掉
+    ・「互動」按鈕等學生 iPad 測試通過後才顯示
+  20261229_v13（2026-12-29）
+    ・「背景音樂」按鈕點一下就播放並顯示主題名稱，再點換下一個主題，不再跳出視窗
+    ・旁邊新增播放／暫停、下一首、音量小、音量大與小視窗按鈕；原本的視窗改由「音樂設定」開啟
+    ・快捷鍵 M 播放或暫停、N 下一首、− 和 ＋ 調音量，第一次播放時會提示；輸入文字時不觸發
+    ・可設定計時開始時自動播放、暫停計時就暫停、時間到淡出停止，預設關閉
+    ・換主題或換曲時先淡出再淡入
+    ・音樂小視窗可移到老師的螢幕，適合延伸畫面
+  20261229_v12（2026-12-29）
+    ・「遊戲」分頁新增「範例題庫」：20 份、共 200 題，每題都有解析
+    ・英文翻譯國中、高中各一份；國文、數學、自然、歷史、地理、公民各有國中、高中一份
+    ・題型示範 6 份：名詞配對、選擇題、是非題、填空題、句子重組、開放問答
+    ・每份標示適合的玩法，可先預覽，加入後可自由修改；玩法不適合時自動切換
+    ・現有題庫不受影響，題庫已滿 30 份時會說明
+  20261229_v11（2026-12-29）
+    ・名單或題庫改過，超過 7 天沒有備份時，頁首出現「下載備份」；備份後自動消失
+    ・儲存名單時請瀏覽器長期保存資料；「班級名單」視窗顯示上次備份日期與瀏覽器是否同意
+    ・預留「互動」按鈕，互動系統正式啟用前不顯示
+    ・既有名單、分數與題庫不受影響
+  20261229_v10（2026-12-29）
+    ・新增「遊戲」分頁：同一份題庫可切換轉盤、配對、翻牌記憶、迷宮、快答、開箱、對錯判斷、拼字重組 8 種玩法
+    ・題庫可自行輸入或從試算表貼上，可加干擾選項和解析；最多 30 份，每份 100 題，並納入備份與還原
+    ・結束時列出需要複習的題目，可只練這幾題
+    ・遊戲配合佈景主題，可全螢幕顯示
+    ・班級名單不管貼進哪些欄位，只保留學號和姓名；沒有學號時改用座號，已存在的班級也會自動整理
+  
+  ── 更早版本（簡要）──
+  20261229_v9　名單移除性別
+  20261229_v8　抽籤與加分操作、按鈕動態
+  20261229_v7　整頁佈景主題
+  20261229_v6　分組主題與布景
+  20261229_v5　更換一首專注安靜音樂
+  20261229_v4　背景音樂增加為每種氣氛 5 首
+  20261229_v3　新增背景音樂
+  20261229_v2　新增版面色彩的選擇與管理
+  20261229_v1　初版：抽籤、分組、計時、加分板、公告
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>加入課堂互動</title>
+<style>
+:root{--k:1;--f13:calc(13px*var(--k));--f15:calc(16px*var(--k));--f21:calc(22px*var(--k))}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--st);font:400 var(--f15)/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;min-height:100dvh;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+header{background:var(--head);color:var(--onh)}header>div,main{max-width:760px;margin:0 auto;padding:12px 16px}header>div{display:flex;gap:10px;align-items:center}h1{flex:1;margin:0;font-size:var(--f21);line-height:1.35}h2,p,ul{margin:0}h2{font-size:var(--f21);line-height:1.45}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.sub{color:var(--sub);font-size:var(--f13)}
+button{font:inherit;min-height:calc(46px*var(--k));padding:6px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}button.pri{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}@media(hover:hover){button:hover:not(:disabled):not(.pri){background:var(--mint)}button.pri:hover{background:var(--mainh)}}button:active:not(:disabled){transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}.foot{text-align:center;font-size:var(--f13);padding:10px}
+#c{font:700 calc(36px*var(--k))/1.3 inherit;font-size:calc(36px*var(--k));font-weight:700;letter-spacing:.18em;text-align:center;width:100%;max-width:320px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}#e{color:var(--red);font-weight:600;min-height:1.6em;margin-top:8px}
+</style>
+</head>
+<body>
+<header><div><h1>加入課堂互動</h1><button id="fs" aria-label="切換字級">字級</button></div></header>
+<main><form class="card" id="f"><h2><label for="c">輸入 6 位數代碼</label></h2><p class="sub">代碼在老師的投影畫面上。</p><div class="row"><input id="c" type="text" inputmode="numeric" autocomplete="off" maxlength="7"><button class="pri">加入</button></div><p id="e" role="alert"></p><p class="sub">下一頁會請你登入學校帳號。</p></form></main>
+<div class="foot" id="v"></div>
+<script>
+const VERSION = '20261230_v1';
+const TK=["main", "on", "mainh", "head", "onh", "bg", "ink", "card", "mint", "clay", "clay2", "line", "sub", "red", "st"],TH={"green":["莫蘭迪綠","#5f7360","#ffffff","#4e5e4f","#687b64","#ffffff","#f4f1ec","#38403a","#fffdf9","#e7eae2","#a7867a","#f3e6de","#ddd6ca","#626a62","#9a4636","#38403a"],"blue":["霧藍","#4f6b80","#ffffff","#415869","#4f6b80","#ffffff","#eef1f4","#2f3a44","#fbfcfc","#e5e9ec","#a87f5c","#ece6df","#c8ccd1","#5f6870","#9a4636","#2f3a44"],"clay":["陶土","#8a5a48","#ffffff","#714a3b","#8a5a48","#ffffff","#f6efea","#43352f","#fdfbfa","#eee6e3","#6f8373","#e3e5e2","#d2cac5","#70645e","#9a4636","#43352f"],"plum":["藕紫","#75607f","#ffffff","#604f68","#75607f","#ffffff","#f2eef3","#3b3440","#fcfbfc","#eae7ec","#a8836f","#ede5e3","#cdc9cf","#69636d","#9a4636","#3b3440"],"dark":["深色","#9dbe9f","#000000","#afcab0","#9dbe9f","#000000","#20251f","#ecefe8","#2d322c","#3c443b","#d3a48f","#4b473e","#494d47","#b9bdb6","#f1a596","#ecefe8"],"high":["高對比","#003e7e","#ffffff","#003367","#003e7e","#ffffff","#ffffff","#000000","#ffffff","#dee6ee","#b34700","#f1ded1","#555555","#404040","#9a4636","#000000"],"escape":["密室解謎","#f0c465","#000000","#f3cf81","#120f0a","#f0c465","#1e1a14","#f3e8cf","#2e281e","#473c27","#c98a5a","#4a3a29","#5b4e38","#d0c3a3","#f0a090","#f0c465"],"rpg":["RPG 冒險","#8c2f22","#ffffff","#73271c","#5a2f10","#ffffff","#e6d3a8","#3c2812","#fbf2d9","#edd9c1","#2f5d50","#d6d7c0","#c4a873","#63492a","#924333","#5a2f10"],"career":["未來職業","#1f6f9c","#ffffff","#195b80","#1f4f7a","#ffffff","#e4eaf0","#22303c","#ffffff","#e2ecf2","#b0482e","#f1ded9","#c3ced8","#4b5a67","#9a4636","#1f4f7a"],"outdoor":["戶外挑戰","#3f7038","#ffffff","#345c2e","#35562a","#ffffff","#dfe9cf","#2c3a22","#fbfaf0","#e3e8d8","#9a4f22","#eadbcb","#b5c79d","#4c5c3e","#9a4636","#35562a"],"tech":["科技與未來","#7fe0f5","#000000","#96e6f7","#08121d","#7fe0f5","#0d1b2a","#e3f1f8","#14283b","#224053","#7be0a5","#27494e","#2f506a","#a9c4d4","#f0a090","#7fe0f5"],"self":["自我認同與成長","#8a4a6e","#ffffff","#713d5a","#8a4a6e","#ffffff","#fbf1ee","#46364a","#ffffff","#f0e7ec","#4f7a96","#dfe7ec","#e3d0d8","#6b586e","#9a4636","#8a4a6e"],"society":["社會觀察與思辨","#8f1f1f","#ffffff","#751919","#1d1d1b","#ffffff","#e9e6df","#1d1d1b","#fffefa","#f0e1de","#1f4a7a","#d7dee3","#bdb8ac","#52504a","#9a4636","#1d1d1b"],"y2k":["Y2K 復古","#a81f84","#ffffff","#8a196c","#a81f84","#ffffff","#e2e0fa","#352c5c","#ffffff","#f4e2ef","#3b62cc","#dce3f6","#c9c5e6","#5c5385","#9a4636","#a81f84"],"costume":["變裝角色","#9c1f34","#ffffff","#80192b","#3b0c15","#ffd98a","#5a1220","#3b1016","#fff6e6","#f2dacf","#3f3a78","#dcd4d2","#d8b98a","#6b3a3c","#924333","#ffd98a"],"neon":["霓虹螢光","#7df9ff","#000000","#94faff","#000000","#7df9ff","#0a0812","#f4f0ff","#14101f","#222e3c","#ff6ad5","#3e2040","#3a3254","#c0b8d8","#f0a090","#7df9ff"],"board":["桌遊電玩","#1f5fa0","#ffffff","#194e83","#1f4a34","#ffffff","#cfe3d4","#1f3a2c","#fffdf2","#e2e8e7","#b3322a","#f1d8ce","#9cbfa8","#456152","#9a4636","#1f4a34"]};
+const $=i=>document.getElementById(i),el=(t,p,...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p||{}))a==='on'?e.onclick=v:a in e&&!a.includes('-')?e[a]=v:e.setAttribute(a,v);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const theme=h=>{const t=TH[h]||TH.green;TK.forEach((k,i)=>document.documentElement.style.setProperty('--'+k,t[i+1]))};theme('green');
+let k=1;$('fs').onclick=()=>{k=k===1?1.15:k===1.15?.92:1;document.documentElement.style.setProperty('--k',k)};
+// LIVE 要和工具台 index.html 的 LIVE 相同
+const LIVE='https://script.google.com/a/macros/hshs.chc.edu.tw/s/AKfycbwxnmJUioBT0p8iuXO7v1NanFO1rh93vllYtCrUNryVzlEPW7H5Etjf4x4JvhC_9Dvy8Q/exec';
+const digits=s=>s.replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/\D/g,'').slice(0,6);
+$('c').oninput=()=>{const d=digits($('c').value);$('c').value=d.length>3?d.slice(0,3)+' '+d.slice(3):d;$('e').textContent=''};
+$('f').onsubmit=e=>{e.preventDefault();const d=digits($('c').value);if(d.length!==6){$('e').textContent='代碼是 6 位數字，請再看一次投影畫面。';$('c').focus();return}location.href=LIVE+'?a='+d};
+$('v').textContent='課堂工具台 '+VERSION;$('c').focus();
+</script>
+</body>
+</html>

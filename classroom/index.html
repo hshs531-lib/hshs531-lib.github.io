@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <!--
   版本紀錄 課堂工具台 
-  版本：20261229_v13
+  版本：20261230_v1
   
   ── 近 5 版更新概要 ──
+  20261230_v1（2026-12-30）
+    ・「遊戲」分頁新增「製作測驗」：用現有題庫產生連結給學生自主練習，有計分、連對加分、限時、錯題解析，可以只練錯題
+    ・測驗不用登入，也不傳送學生答案；製作時提醒老師看不到全班成績、不適合正式考試，學生開始前和看成果時也會提醒
+    ・新增學生代碼入口頁 join，輸入 6 位數代碼就進入課堂互動
+    ・「班級名單」新增「存到我的雲端硬碟」步驟說明
+    ・修正離線功能：只保存工具台本身，不會被同資料夾的其他網頁蓋掉
+    ・「互動」按鈕等學生 iPad 測試通過後才顯示
   20261229_v13（2026-12-29）
     ・「背景音樂」按鈕點一下就播放並顯示主題名稱，再點換下一個主題，不再跳出視窗
     ・旁邊新增播放／暫停、下一首、音量小、音量大與小視窗按鈕；原本的視窗改由「音樂設定」開啟
@@ -28,12 +35,9 @@
     ・結束時列出需要複習的題目，可只練這幾題
     ・遊戲配合佈景主題，可全螢幕顯示
     ・班級名單不管貼進哪些欄位，只保留學號和姓名；沒有學號時改用座號，已存在的班級也會自動整理
-  20261229_v9（2026-12-29）
-    ・名單同時有學號、性別、姓名時，只保留學號和姓名；已存在的班級與還原的備份會自動整理
-    ・分數、分組、已抽紀錄不受影響
-    ・貼上名單時略過「學號、性別、姓名」標題列
   
   ── 更早版本（簡要）──
+  20261229_v9　名單移除性別
   20261229_v8　抽籤與加分操作、按鈕動態
   20261229_v7　整頁佈景主題
   20261229_v6　分組主題與布景
@@ -130,6 +134,7 @@ footer{padding:10px 0;color:var(--sub);font-size:var(--f13);text-align:center}
 .sub:empty{display:none}.pgd main>section>.tools,.pgd main>section>.sub,.pgd footer.in{background-color:var(--card);border-radius:12px;padding:8px 14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.pgd footer.in{margin-bottom:12px}
 .pgd header{border-bottom:3px solid var(--ac)}h1{display:flex;align-items:center;gap:10px}h1 .ico{font-size:1.2em}
 .scene.same:not(:fullscreen){background:none;border:0;padding:0}
+.note{background:var(--clay2);border-radius:10px;padding:10px 14px;margin:12px 0}.note ul{margin:4px 0 0;padding-left:1.3em}#rO{padding-left:1.4em}#rO li{margin:6px 0}#dMk textarea{width:100%;height:auto;word-break:break-all;white-space:pre-wrap;font-weight:400}
 .exr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.exr>div{flex:1 1 240px;min-width:0}#xCat{display:flex}#xCat button{flex:1}#xQ{padding-left:1.8em;margin:14px 0 0}#xQ li{padding:8px 0;border-top:1px solid var(--line)}@media(max-width:600px){#xCat{display:grid;grid-template-columns:1fr 1fr;gap:4px}#xCat button{border-radius:8px;margin:0}}
 .tile .dots{height:calc(58px*var(--k));border:0;border-radius:0;margin:0}
 .tile{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(190px*var(--k))),1fr));margin-top:12px}.tile button{height:auto;padding:0;overflow:hidden;border-width:3px;text-align:left;white-space:normal}.tile [aria-pressed=true]{border-color:var(--main)}.tile .pv{display:flex;flex-direction:row;justify-content:center;gap:10px;padding:14px 6px;background-color:var(--bg);color:var(--st);font-size:calc(30px*var(--k));border-radius:0;border:0;pointer-events:none}.tile b{display:block;padding:8px 10px;pointer-events:none}.tile [aria-pressed=true] b::after{content:"（使用中）"}
@@ -195,7 +200,7 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <div class="tools"><input id="tM" class="ctl num" type="text" inputmode="numeric" maxlength="3" value="5" aria-label="分"> 分 <input id="tS" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="0" aria-label="秒"> 秒 <button id="tSet">設定時間</button><button id="tSnd"></button></div></section>
 <section id="p-score"><div class="tools"><span class="seg" id="sMode" role="group" aria-label="計分對象"><button data-m="group">小組</button><button data-m="one">個人</button></span><button id="sSort"></button><button id="sUndo">復原上一步</button><button id="sZero" class="dan">分數歸零</button></div><p class="sub" id="sInfo"></p><div class="scene" id="sSc"><div class="grid" id="sOut"></div></div></section>
 <section id="p-say"><div class="stage" id="sayOut"></div><textarea id="say" lang="zh-Hant" inputmode="text" maxlength="500" placeholder="輸入要投影的內容，例如：打開課本第 52 頁，完成第 1 到 3 題" aria-label="公告內容"></textarea><div class="tools"><button id="sayFull" class="pri">全螢幕顯示</button><button id="sayClr">清空</button></div></section>
-<section id="p-game"><div class="tools"><select id="qB" class="ctl" aria-label="選擇題庫"></select><button id="qEx">範例題庫</button><button id="qEd">編輯題庫</button><button id="qRe">重新開始</button><button id="qFull">全螢幕顯示</button></div><div class="gbar" id="qBar" role="group" aria-label="玩法"></div><p class="sub" id="qInfo"></p>
+<section id="p-game"><div class="tools"><select id="qB" class="ctl" aria-label="選擇題庫"></select><button id="qEx">範例題庫</button><button id="qEd">編輯題庫</button><button id="qMk">製作測驗</button><button id="qRe">重新開始</button><button id="qFull">全螢幕顯示</button></div><div class="gbar" id="qBar" role="group" aria-label="玩法"></div><p class="sub" id="qInfo"></p>
 <div class="scene" id="qSc"><div class="stage" id="qOut"></div></div></section>
 </main>
 <footer class="in">名單與分數只存在這台裝置的瀏覽器，不會上傳。公用電腦用完請到「班級名單」清除全部資料。<br>背景音樂：CC0 1.0，作者與來源見「背景音樂」。版本 <span id="ver"></span></footer>
@@ -206,7 +211,7 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <div class="tools">產生座號 1 到 <input id="cN" class="ctl num" type="text" inputmode="numeric" maxlength="2" value="30" aria-label="最後一號"> <button id="cGen">產生</button></div>
 <p class="sub">最多 100 位。可直接從試算表貼上整份資料，只會保留學號和姓名，其他欄位（班級、性別、生日、電話等）一律不存。</p>
 <div class="tools"><button class="pri" id="cSave">儲存</button><button id="cNew">新增班級</button><button id="cClose">關閉</button><button id="cDel" class="dan">刪除這個班級</button></div>
-<label>備份與清除</label><div class="tools" style="margin-top:0"><button id="cExp">下載備份</button><button id="cImp">從備份還原</button><button id="cWipe" class="dan">清除全部資料</button><input id="cFile" type="file" accept=".json,application/json" hidden></div><p class="sub" id="cBk" style="margin-top:8px"></p></dialog>
+<label>備份與清除</label><div class="tools" style="margin-top:0"><button id="cExp">下載備份</button><button id="cImp">從備份還原</button><button id="cWipe" class="dan">清除全部資料</button><input id="cFile" type="file" accept=".json,application/json" hidden></div><div class="tools"><button id="cDr">存到我的雲端硬碟</button></div><p class="sub" id="cBk" style="margin-top:8px"></p></dialog>
 <dialog id="dAbs"><h2>今日缺席</h2><p class="sub">點選缺席的學生，今天抽籤和分組會跳過。隔天自動恢復。</p><div class="chips" id="aOut" style="margin-top:10px"></div><div class="tools"><button class="pri" id="aClose">完成</button></div></dialog>
 <dialog id="dBg"><h2 id="gT">背景音樂</h2>
 <div id="gMain"><div class="sw" id="gMood" role="group" aria-label="氣氛"></div><div class="trk" id="gTrk" style="margin-top:10px"></div>
@@ -234,6 +239,13 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <dialog id="dEx"><h2 id="xT">範例題庫</h2><div id="xList"><div class="seg" id="xCat" role="group" aria-label="範例分類"><button data-m="en">英文翻譯</button><button data-m="jh">國中各科</button><button data-m="sh">高中各科</button><button data-m="ty">題型示範</button></div>
 <p class="sub" style="margin-top:10px">加入後會複製到您的題庫，可以自由修改。教學使用前，請先看過題目和答案。</p><div id="xOut"></div><div class="tools"><button class="pri" id="xClose">關閉</button></div></div>
 <div id="xView" hidden><p class="sub" id="xInfo"></p><div class="tools"><button class="pri" id="xAdd"></button><button id="xBack">返回</button></div><ol id="xQ"></ol></div></dialog>
+<dialog id="dMk"><h2>製作測驗連結</h2><p class="sub" id="kInfo"></p>
+<label>測驗名稱<input id="kT" class="ctl" type="text" lang="zh-Hant" inputmode="text" maxlength="40" style="width:100%"></label>
+<div class="tools"><label>每人作答 <input id="kN" class="ctl num" type="text" inputmode="numeric" maxlength="3" placeholder="全部"> 題</label><span class="seg" id="kS" role="group" aria-label="每題時間"><button data-m="0">不限時</button><button data-m="20">20 秒</button><button data-m="30">30 秒</button><button data-m="60">60 秒</button></span></div>
+<div class="note"><b>給學生前請留意</b><ul><li>老師<b>看不到</b>全班成績。成績只在學生自己的畫面，關閉後就消失。</li><li>答案就在連結裡，懂電腦的學生可能找得到。適合練習，不適合正式考試。</li><li>修改題庫後，要重新產生連結再給學生。</li></ul></div>
+<label>測驗連結<textarea id="kU" class="ctl" rows="3" readonly spellcheck="false"></textarea></label><p class="sub" id="kL" role="status"></p>
+<div class="tools"><button class="pri" id="kC">複製連結</button><button id="kP">預覽測驗</button><button id="kX">關閉</button></div></dialog>
+<dialog id="dDr"><h2>存到我的雲端硬碟</h2><ol id="rO"><li>按「下載備份檔」，檔案會存到電腦的下載資料夾。</li><li>按「開啟我的雲端硬碟」，確認右上角是您自己的學校帳號。</li><li>把備份檔拖進您的資料夾。</li><li>換電腦時，從雲端硬碟下載這個檔案，再到「班級名單」按「從備份還原」。</li></ol><p class="sub">備份檔含有學生名單，請不要設為「知道連結的人都能查看」。工具台不會連到您的雲端硬碟，檔案由您自己放。</p><div class="tools"><button class="pri" id="rB">下載備份檔</button><button id="rG">開啟我的雲端硬碟</button><button id="rX">關閉</button></div></dialog>
 <dialog id="dTh"><h2 id="hT">佈景主題</h2>
 <div id="hPick"><div class="tools" style="margin-top:0"><span class="seg" id="hScope" role="group" aria-label="套用範圍"><button data-m="all">全部班級</button><button data-m="one">只限目前班級</button></span></div>
 <p class="sub" id="hInfo" style="margin:8px 0"></p><div class="seg" id="hCat" role="group" aria-label="佈景分類"><button data-m="base">素色</button><button data-m="camp">營隊活動</button><button data-m="write">創作思辨</button><button data-m="party">派對聚會</button><button data-m="own">我的配色</button></div><div class="tile" id="hOut"></div><p class="sub" id="hNote" style="margin-top:8px"></p>
@@ -247,7 +259,7 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:var(--psh)}.se
 <div id="toast" role="status" hidden></div><div id="bgTip" role="status" hidden></div>
 <script>
 'use strict';
-const VERSION = '20261229_v13';
+const VERSION = '20261230_v1';
 const KEY='classroom-kit', $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const rnd=n=>{const m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -498,7 +510,7 @@ let S,warned=false,undo=[];
 const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
 S=load()||fresh();const cut0=cut;
 // 備份提醒：名單或題庫改過，超過 7 天沒有備份就提醒。另存一筆，只記指紋和時間，不含名單
-const BKEY=KEY+'-backup',WEEK=6048e5,LIVE=''; // LIVE：互動系統網址，正式啟用前留空，按鈕不顯示
+const BKEY=KEY+'-backup',WEEK=6048e5,LIVE='https://script.google.com/a/macros/hshs.chc.edu.tw/s/AKfycbwxnmJUioBT0p8iuXO7v1NanFO1rh93vllYtCrUNryVzlEPW7H5Etjf4x4JvhC_9Dvy8Q/exec',LIVE_ON=false; // LIVE：互動系統網址，join/index.html 也有一份，要一起改；LIVE_ON：學生 iPad 測試通過後改成 true，才顯示「互動」按鈕
 const sigOf=s=>{const t=JSON.stringify([s.cls.map(c=>[c.name,c.st.map(x=>x.n)]),s.banks.map(b=>[b.name,b.items])]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+'.'+t.length};
 let bk={};try{bk=JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){}
 const bkSet=o=>{bk=o;try{localStorage.setItem(BKEY,JSON.stringify(o))}catch(e){}rBk()};
@@ -692,8 +704,9 @@ $('dCls').addEventListener('cancel',e=>{e.preventDefault();closeCls()});
 $('cNew').onclick=async()=>{if(await leave())openCls(null)};
 $('cGen').onclick=async()=>{const n=int($('cN'),1,99);if(!n)return toast2('座號請填 1 到 99');if($('cList').value.trim()&&!await sure('取代目前名單？','輸入框裡的名單會換成 1 到 '+n+' 號，按「儲存」後才生效。','取代'))return;$('cList').value=seats(n).join('\n')};
 $('cDel').onclick=async()=>{const c=S.cls.find(x=>x.id===edit);if(await sure('刪除「'+c.name+'」？','名單、分組和分數都會刪除，無法復原。','刪除')){S.cls=S.cls.filter(x=>x!==c);if(S.cur===c.id)S.cur=S.cls[0].id;commit();openCls(S.cur)}};
-const exp=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));el('a',{href:u,download:'課堂工具台備份_'+today()+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('備份檔含有名單，請妥善保管')};$('cExp').onclick=$('bkMini').onclick=exp;$('bkMini').title='名單或題庫已超過 7 天沒有備份';
-if(/^https:\/\/script\.google\.com\//.test(LIVE)){$('bLive').hidden=false;$('bLive').onclick=()=>open(LIVE,'_blank','noopener')}
+const exp=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));el('a',{href:u,download:'課堂工具台備份_'+today()+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('備份檔含有名單，請妥善保管。要存到雲端，請看「班級名單」')};
+const DRV='https://drive.google.com/drive/my-drive';$('cDr').onclick=()=>$('dDr').showModal();$('rB').onclick=()=>exp();$('rG').onclick=()=>open(DRV,'_blank','noopener');$('rX').onclick=()=>$('dDr').close();$('cExp').onclick=$('bkMini').onclick=exp;$('bkMini').title='名單或題庫已超過 7 天沒有備份';
+if(/^https:\/\/script\.google\.com\//.test(LIVE)&&LIVE_ON){$('bLive').hidden=false;$('bLive').onclick=()=>open(LIVE+'?page=teacher','_blank','noopener')}
 $('cImp').onclick=()=>$('cFile').click();
 $('cFile').onchange=async()=>{const f=$('cFile').files[0];$('cFile').value='';if(!f)return;let d=null;try{if(f.size<5e6)d=clean(JSON.parse(await f.text()))}catch(e){}
   if(!d)return ask('無法還原','這個檔案不是課堂工具台的備份檔，目前的資料沒有變動。',[['知道了',true,'pri']]);
@@ -943,6 +956,22 @@ function xUse(e){let b=xHas(e);const had=!!b;
   if(!b){if(S.banks.length>=30)return ask('題庫已滿','最多 30 份題庫。請先在「編輯題庫」刪除不用的，再加入範例。',[['知道了',true,'pri']]);b={id:uid(),name:e[2],items:parseB(e[5]).items};S.banks.push(b)}
   unlock();S.bk=b.id;if(!e[3].includes(S.gm))S.gm=e[3][0];G=null;commit();$('dEx').close();toast(had?'已切換到「'+b.name+'」':'已加入「'+b.name+'」，可在「編輯題庫」修改')}
 $('qEx').onclick=()=>{xI=null;rEx();$('dEx').showModal()};$('xCat').onclick=e=>{if(e.target.dataset.m){xC=e.target.dataset.m;rEx()}};$('xClose').onclick=()=>$('dEx').close();$('xBack').onclick=()=>{xI=null;rEx()};$('xAdd').onclick=()=>xUse(EX.find(e=>e[0]===xI));
+// 製作測驗：題目壓縮後放在網址 # 後面，不會傳到任何伺服器；格式說明見 quiz/index.html
+let kSec=0,kJob=0;
+const kUse=L=>{const all=new Set(L.map(i=>i.a));return L.filter(i=>i.x.length||all.size>1)};
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ck=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+async function pack(o){const u=new TextEncoder().encode(JSON.stringify(o));let k='j',d=u;try{d=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());k='z'}catch(e){}const t=b64(d);return k+'.'+t+'.'+ck(t)}
+async function kMake(){
+  const job=++kJob,L=kUse(bank().items),n=Math.min(L.length,parseInt($('kN').value.replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/\D/g,''),10)||0),th=pageSk(C())==='num'?palOf(C().th||S.th).id:pageSk(C());
+  const h=await pack({v:1,t:$('kT').value.trim()||bank().name,h:th||'green',s:kSec,n,q:L.map(i=>[i.q,i.a,i.e||'',...i.x])});if(job!==kJob)return;
+  const u=new URL(location.protocol==='file:'?'quiz/index.html':'quiz/',location.href);u.search='';u.hash='';$('kU').value=u.href+'#'+h;press($('kS'),'m',kSec);
+  const len=$('kU').value.length;$('kL').textContent='連結共 '+len.toLocaleString()+' 個字元。'+(len>2000?'連結偏長，有些軟體會截斷，請先用自己的裝置打開確認，或把題庫分成 20 題以內。':'可以貼到 Google Classroom 的作業或公告。');
+}
+$('qMk').onclick=()=>{const b=bank(),L=kUse(b.items),no=b.items.length-L.length;if(L.length<1)return ask('不能製作測驗','測驗是選擇題，每題至少要有兩個不同的選項。請到「編輯題庫」加題目或干擾選項。',[['知道了',true,'pri']]);
+  $('kInfo').textContent='題庫「'+b.name+'」有 '+L.length+' 題可以用'+(no?'，另有 '+no+' 題選項不足，不會放進去':'')+'。測驗一律是選擇題，題目和選項會隨機排列；沒有標準答案的題庫不適合。';$('kT').value=b.name;$('kN').value='';$('kU').value='';kMake();$('dMk').showModal();$('kC').focus()};
+$('kT').oninput=$('kN').oninput=kMake;$('kS').onclick=e=>{if(e.target.dataset.m){kSec=+e.target.dataset.m;kMake()}};$('kX').onclick=()=>$('dMk').close();$('kP').onclick=()=>open($('kU').value,'_blank','noopener');
+$('kC').onclick=async()=>{try{await navigator.clipboard.writeText($('kU').value);$('kL').textContent='已複製連結。提醒：老師看不到全班成績，需要時請學生截圖或貼上成果。'}catch(e){$('kU').focus();$('kU').select();$('kL').textContent='瀏覽器不允許自動複製，請按 Ctrl+C 複製已選取的連結。'}};
 // 版面色彩
 let hCat='base',hScope='all',hId=null,hBase='';
 const hVal=()=>JSON.stringify([$('hName').value,...BASE.map(k=>$('h_'+k).value)]),hDirty=()=>$('dTh').open&&!$('hForm').hidden&&hVal()!==hBase;

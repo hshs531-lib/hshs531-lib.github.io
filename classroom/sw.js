@@ -1,7 +1,14 @@
 /** 版本紀錄 課堂工具台 
- * 版本：20261229_v13
+ * 版本：20261230_v1
  *
  * ── 近 5 版更新概要 ──
+ * 20261230_v1（2026-12-30）
+ *   ・「遊戲」分頁新增「製作測驗」：用現有題庫產生連結給學生自主練習，有計分、連對加分、限時、錯題解析，可以只練錯題
+ *   ・測驗不用登入，也不傳送學生答案；製作時提醒老師看不到全班成績、不適合正式考試，學生開始前和看成果時也會提醒
+ *   ・新增學生代碼入口頁 join，輸入 6 位數代碼就進入課堂互動
+ *   ・「班級名單」新增「存到我的雲端硬碟」步驟說明
+ *   ・修正離線功能：只保存工具台本身，不會被同資料夾的其他網頁蓋掉
+ *   ・「互動」按鈕等學生 iPad 測試通過後才顯示
  * 20261229_v13（2026-12-29）
  *   ・「背景音樂」按鈕點一下就播放並顯示主題名稱，再點換下一個主題，不再跳出視窗
  *   ・旁邊新增播放／暫停、下一首、音量小、音量大與小視窗按鈕；原本的視窗改由「音樂設定」開啟
@@ -26,12 +33,9 @@
  *   ・結束時列出需要複習的題目，可只練這幾題
  *   ・遊戲配合佈景主題，可全螢幕顯示
  *   ・班級名單不管貼進哪些欄位，只保留學號和姓名；沒有學號時改用座號，已存在的班級也會自動整理
- * 20261229_v9（2026-12-29）
- *   ・名單同時有學號、性別、姓名時，只保留學號和姓名；已存在的班級與還原的備份會自動整理
- *   ・分數、分組、已抽紀錄不受影響
- *   ・貼上名單時略過「學號、性別、姓名」標題列
  *
  * ── 更早版本（簡要）──
+ * 20261229_v9　名單移除性別
  * 20261229_v8　抽籤與加分操作、按鈕動態
  * 20261229_v7　整頁佈景主題
  * 20261229_v6　分組主題與布景
@@ -59,5 +63,5 @@ async function page(e){
 }
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
-  if(e.request.url.endsWith('.mp3'))e.respondWith(music(e));else if(e.request.mode==='navigate')e.respondWith(page(e));
+  if(e.request.url.endsWith('.mp3'))e.respondWith(music(e));else if(e.request.mode==='navigate'&&/^(index\.html)?$/.test(new URL(e.request.url).pathname.slice(new URL(self.registration.scope).pathname.length)))e.respondWith(page(e)); // 只處理工具台本身，測驗頁和代碼頁不經過這裡
 });
